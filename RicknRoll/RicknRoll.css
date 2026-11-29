@@ -72,6 +72,7 @@
 
     color: white;
     position: relative;
+    
 }
 
 .floor-content {
@@ -119,6 +120,16 @@
     width: 15%;
     height: auto;
     z-index: 1;
+}
+
+.floor-0 h1 {
+    font-size: 300%;
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    margin: 0;
 }
 
 .door-backdrop {
@@ -288,6 +299,7 @@ h1 {
     width: 100%;
     height: auto;
     display: block;
+    transform: scaleX(-1);
 }
 
 .project-entry {
