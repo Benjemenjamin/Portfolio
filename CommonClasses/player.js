@@ -12,6 +12,8 @@ export class Player {
         this.vx = 0;
         this.vy = 0;
 
+        this.activePlatformSide = null;
+
         this.speed = 4;
         this.jumpForce = -5;
         this.gravity = 0.5;
@@ -43,10 +45,17 @@ export class Player {
 
         if (
             this.onGround &&
-            previousPlatform?.element.classList.contains("elevator")
+            previousPlatform?.element.matches(".elevator, .elevator-cabin")
         ) {
             const bounds = previousPlatform.getBounds();
-            this.y = bounds.y - this.height;
+
+            if (this.activePlatformSide === "top") {
+                this.y = bounds.y - this.height;
+            } else if (this.activePlatformSide === "bottom") {
+                this.y = bounds.y + bounds.height - this.height;
+            }
+
+            this.vy = 0;
         }
 
 
@@ -134,6 +143,7 @@ export class Player {
                 this.vy = 0;
                 this.onGround = true;
                 this.activePlatform = platform;
+                this.activePlatformSide = "top";
             }
 
             // Vertikale Bewegung nach oben:
@@ -154,6 +164,7 @@ export class Player {
                 this.vy = 0;
                 this.onGround = true;
                 this.activePlatform = platform;
+                this.activePlatformSide = "bottom";
             }
         }
 
@@ -225,6 +236,8 @@ export class Player {
     }
 
     jump() {
+        console.log("jump");
+
         if (this.onGround) {
             console.log("Elevator velocity:", this.activePlatform?.velocityY);
             const platformVelocity = this.activePlatform?.velocityY ?? 0;

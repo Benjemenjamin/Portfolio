@@ -1,25 +1,3 @@
-/* =========================
-   Allgemeines Layout
-========================= */
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    background-color: #d89970;
-    color: #f0f0f0;
-    font-family: Arial, sans-serif;
-}
-
-
-.project-level {
-    position: relative;
-    width: 100%;
-    padding: 0 100px 80px;
-}
-
 #gameCanvas {
     position: fixed;
     inset: 0;
@@ -31,254 +9,294 @@ body {
     z-index: 9999;
 }
 
-.helper-platform {
-    position: absolute;
-    width: 180px;
-    height: 18px;
-    background-color: #794114;
-    border: 2px solid #465364;
-    border-radius: 5px;
-    box-shadow: 0 5px 0 #101318;
+
+:root {
+    --floor-height: 320px;
+    --building-width: 620px;
+    --elevator-width: 65px;
+    --elevator-gap: 10px;
 }
 
-/* Erste Hilfsplattform */
-
-
-/* .helper-platform:nth-of-type(2) {
-    left: 48%;
-}
-
-.helper-platform:nth-of-type(4) {
-    left: 46%;
-}
-
-.helper-platform:nth-of-type(6) {
-    left: 48%;
-}
-
-.helper-platform:nth-of-type(8) {
-    left: 46%;
-} */
-/* =========================
-   Titelbild
-========================= */
-
-.hero-platform {
+.city-container {
     position: relative;
     width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background-color: #252a32;
-    border-radius: 0 0 12px 12px;
+    height: calc(4 * var(--floor-height) + 3 * 5px + 250px);
+
+    background: #171d29;
+    overflow: visible;
 }
 
-.hero-platform img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-}
-
-.hero-platform h1 {
+.city-container h1 {
     position: absolute;
-    left: 30px;
-    bottom: 15px;
+    top: 50%;
+    left: 25%;
     margin: 0;
     color: white;
-    font-size: clamp(24px, 3vw, 40px);
-    text-shadow: 2px 2px 8px black;
+    font-size: 400%;
 }
 
-/* =========================
-   Textplattformen
-========================= */
+.ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
 
-.info-area {
+    width: 100%;
+    height: 100px;
+
+    background: #30343d;
+    border-top: 4px solid #59616d;
+    box-sizing: border-box;
+}
+
+/* Building */
+
+.building {
+    position: absolute;
+    right: 5%;
+    bottom: 100px;
+
+    width: var(--building-width);
+
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.floor {
+    height: var(--floor-height);
+    background: #26384a;
+    border: 2px solid #52677e;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: white;
+    position: relative;
+}
+
+.floor-content {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+}
+
+.floor-content h2 {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: white;
+    transform: translateY(-50%);
+    transition: top 0.5s ease, transform 0.5s ease;
+}
+
+.floor.player-hover .floor-content h2 {
+    top: 30px;
+    transform: translateY(0);
+}
+
+/* Different floor colors */
+
+.floor-3 {
+    background: #303449;
+}
+
+.floor-2 {
+    background: #293d50;
+}
+
+.floor-1 {
+    background: #49304e;
+}
+
+.floor-0 {
+    background: #26384a;
+}
+
+.floor-0 .project-entry {
+    right: 15%;
+    width: 15%;
+    height: auto;
+    z-index: 1;
+}
+
+.door-backdrop {
+    position: absolute;
+    top: 10%;
+    left: 20%;
+    width: 60%;
+    height: 85%;
+    filter: blur(6px);
+    animation: rgbGlow 2s linear infinite;
+
+    opacity: 0.8;
+
+    z-index: -1;
+}
+
+@keyframes rgbGlow {
+    0% {
+        background: red;
+    }
+
+    33% {
+        background: blue;
+    }
+
+    66% {
+        background: lime;
+    }
+
+    100% {
+        background: red;
+    }
+}
+
+.floor-info {
+    position: absolute;
+    top: 75px;
+    left: 5%;
+    width: 90%;
+
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    color: white;
+
+    transition: max-height 0.5s ease, opacity 0.4s ease;
+}
+
+.floor.player-hover .floor-info {
+    max-height: 350px;
+    opacity: 1;
+}
+
+
+
+/* Elevator */
+
+.elevator {
+    position: absolute;
+
+    right: calc(5% + var(--building-width) + var(--elevator-gap));
+    width: var(--elevator-width);
+
+    bottom: 100px;
+
+    height: calc(4 * var(--floor-height));
+
+    background: #202b39;
+    border: 2px solid #52677e;
+}
+
+.elevator-cabin {
+    position: absolute;
+    bottom: 0;
+
+    width: 100%;
+    height: 120px;
+
+    background: #52677e;
+    border: 2px solid #a1b5c9;
+    box-sizing: border-box;
+}
+
+
+.elevator-controls {
+    position: absolute;
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+
+    z-index: 10;
+}
+
+.elevator-controls button {
+    padding: 8px 12px;
+    background: #26384a;
+    color: white;
+    border: 1px solid #52677e;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.elevator-controls button:hover {
+    background: #52677e;
+}
+
+/* Spieler steht auf der Elevator-Kabine */
+.elevator-cabin.player-hover {
+    border-color: #02fd17;
+    box-shadow: 0 0 10px #02fd17;
+}
+
+
+
+
+
+
+
+
+
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+}
+
+
+h1 {
+    margin: 0;
+    padding: 20px;
+    color: white;
+}
+
+
+.metro-building {
+    position: absolute;
+    left: 6%;
+    bottom: 100px;
+
+    width: 300px;
+    height: 250px;
+
+    background: #26384a;
+    border: 2px solid #52677e;
+
     display: flex;
     flex-direction: column;
-    padding: 100px 0;
-    position: relative;
+    align-items: center;
 }
 
-.info-platform {
-    position: relative;
-    width: 45%;
-    min-height: 150px;
-    padding: 24px;
-    background-color: #794114;
-    border: 2px solid #5e2541;
-    border-radius: 10px;
-    box-shadow: 0 8px 0 #101318;
+.metro-building h2 {
+    color: #8bdcff;
+    font-size: 32px;
+    margin-top: 40px;
+    text-shadow: 0 0 10px #36baff;
 }
 
-/* Erste, dritte, fünfte Plattform: links */
-.info-platform:nth-child(1),
-.info-platform:nth-child(5),
-.info-platform:nth-child(6) {
-    align-self: flex-start;
-    margin-top: -40px;
-}
 
-/* Zweite, vierte, sechste Plattform: rechts */
-.info-platform:nth-child(2),
-.info-platform:nth-child(3),
-.info-platform:nth-child(7) {
-    align-self: flex-end;
-    width: 40%;
-    margin-top: -40px;
-}
-
-.info-platform h2 {
-    margin-top: 0;
-    color: #fdfdfd;
-    font-size: 24px;
-}
-
-.info-platform p {
-    margin-bottom: 0;
-    line-height: 1.6;
-    color: #d5dbe3;
-}
-
-/* =========================
-   Screenshot-Bereich
-========================= */
-
-.screenshot-gallery {
-    position: relative;
+.project-entry img {
     width: 100%;
-    padding: 28px;
-    background-color: #794114;
-    border: 2px solid #5e2541;
-    border-radius: 10px;
-    box-shadow: 0 8px 0 #101318;
-}
-
-.screenshot-gallery h2 {
-    margin-top: 0;
-    margin-bottom: 24px;
-    color: #e4e8ec;
-    font-size: 28px;
-}
-
-.screenshot-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-}
-
-.screenshot-grid img {
+    height: auto;
     display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border-radius: 6px;
-    transition: transform 0.2s ease;
 }
 
-.screenshot-grid img:hover {
-    transform: scale(1.03);
-}
-
-/* =========================
-   Platz für die Leitern
-========================= */
-
-/* Die seitlichen 100px im project-level
-   sind zunächst für die Leitern vorgesehen.
-   Die Leitern selbst werden später ergänzt. */
-
-#hiddenCodePosition {
+.project-entry {
     position: absolute;
-    top: 125%;
-    left: 50%;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
+    bottom: 0;
+    width: 25%;
+    height: auto;
 }
 
-#hiddenTextPosition {
-    position: absolute;
-    top: 105%;
-    left: 20%;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-}
-
-#hiddenTextPosition2 {
-    position: absolute;
-    top: -10%;
-    left: 20%;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-}
-
-#hiddenArrowPosition {
-    position: absolute;
-    top: -5%;
-    left: 50%;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-}
-
-/* =========================
-   Anpassung für kleinere Bildschirme
-========================= */
-
-@media (max-width: 800px) {
-    .project-level {
-        padding: 0 50px 60px;
-    }
-
-    .hero-platform {
-        height: 240px;
-    }
-
-    .info-area {
-        gap: 60px;
-        padding: 60px 0;
-    }
-
-    .info-platform,
-    .info-platform:nth-child(even) {
-        width: 85%;
-    }
-
-    .screenshot-gallery {
-        padding: 18px;
-    }
-
-    .screenshot-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-}
-
-@media (max-width: 500px) {
-    .project-level {
-        padding: 0 35px 40px;
-    }
-
-    .hero-platform {
-        height: 200px;
-    }
-
-    .hero-platform h1 {
-        left: 15px;
-        bottom: 12px;
-    }
-
-    .info-platform,
-    .info-platform:nth-child(even) {
-        width: 100%;
-        padding: 18px;
-    }
-
-    .screenshot-grid {
-        grid-template-columns: 1fr;
-    }
+.project-entry:hover img {
+    content: url("../Images/TürOffen.png");
 }

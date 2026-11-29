@@ -1,36 +1,261 @@
-const helperPlatforms = document.querySelectorAll(".helper-platform");
-const infoPlatforms = document.querySelectorAll(".info-platform");
-function positionHelperPlatforms() {
-    helperPlatforms.forEach((helper, index) => {
-        const info = infoPlatforms[index];
+import { Player } from "../CommonClasses/player.js";
+import { Platform } from "../CommonClasses/platform.js";
 
-        if (!info) return;
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
 
-        const infoRect = info.getBoundingClientRect();
-        const areaRect = helper.offsetParent.getBoundingClientRect();
+let lastTime = 0;
 
-        // Unterkante der Info-Box relativ zum Positionierungselement
-        const middle = infoRect.top + infoRect.height / 2 - areaRect.top;
-        helper.style.top = `${middle - helper.offsetHeight / 2}px`;
+let elevatorMoving = false;
+let elevatorTargetY = null;
+let elevatorSpeed = 3;
 
-        // Horizontaler Abstand zur Info-Box
-        const gap = 39;
+let currentDoor = null;
 
-        if (index % 2 === 0) {
-            // Zweite, vierte, sechste ... Plattform: rechts
-            const left =
-                infoRect.right - areaRect.left + gap;
+const platforms = [];
 
-            helper.style.left = `${left}px`;
-        } else {
+document.querySelectorAll(".ground, .elevator-cabin, .floor").forEach((element) => {
+    platforms.push(new Platform(element));
+});
 
-            // Erste, dritte, fünfte ... Plattform: links
-            const left =
-                infoRect.left - areaRect.left
-                - helper.offsetWidth - gap;
-            helper.style.left = `${left}px`;
-        }
-    });
+
+function selectElevatorFloor(floorNumber) {
+    if (elevatorMoving) return;
+
+    const floor = document.querySelector(`.floor-${floorNumber}`);
+    const elevator = document.getElementById("elevator");
+    const cabin = document.getElementById("elevator-cabin");
+
+    const floorBottom = floor.getBoundingClientRect().bottom;
+    const elevatorBottom = elevator.getBoundingClientRect().bottom;
+
+    elevatorTargetY = elevatorBottom - floorBottom;
+
+    elevatorMoving = true;
 }
 
-positionHelperPlatforms();
+const keys = {};
+
+document.addEventListener("keydown", (event) => {
+    keys[event.key.toLowerCase()] = true;
+    switch (event.code) {
+        case "Space":
+            event.preventDefault();
+
+            if (!keys["spacePressed"]) {
+                player.jump();
+                keys["spacePressed"] = true;
+            }
+            break;
+        case "KeyS":
+            if (!keys["sPressed"]) {
+                keys["sPressed"] = true;
+            }
+            break;
+        case "KeyE":
+            openDoor(currentDoor);
+            break;
+    }
+    if (event.code === "Space") {
+
+    }
+    if (event.code === "KeyS") {
+
+
+
+
+    }
+
+});
+
+document.addEventListener("keyup", (event) => {
+    keys[event.key.toLowerCase()] = false;
+
+    if (event.code === "Space") {
+        keys["spacePressed"] = false;
+    }
+    if (event.code === "KeyS") {
+        keys["sPressed"] = false;
+    }
+});
+
+
+function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+
+    canvas.style.width = `${window.innerWidth}px`;
+    canvas.style.height = `${window.innerHeight}px`;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+resizeCanvas();
+
+
+
+
+
+
+const doors = document.querySelectorAll(".project-entry");
+let byDoor = false;
+function checkDoorCollision() {
+
+
+    let foundDoor = null;
+
+    for (const door of doors) {
+
+        door.addEventListener("click", () => {
+            openDoor(door);
+        });
+
+
+        const image = door.querySelector("img");
+        const bounds = image.getBoundingClientRect();
+        const doorX = bounds.left + window.scrollX;
+        const doorY = bounds.top + window.scrollY;
+
+
+        if (
+            player.x + player.width > doorX &&
+            player.x < doorX + bounds.width &&
+            player.y + player.height > doorY &&
+            player.y < doorY + bounds.height
+        ) {
+            foundDoor = door;
+        }
+    }
+
+    // Erst nach der Schleife den Zustand aktualisieren
+    currentDoor = foundDoor;
+    byDoor = currentDoor !== null;
+
+    for (const door of doors) {
+        const image = door.querySelector("img");
+
+        const newSrc = door === currentDoor
+            ? "../Images/TürOffen.png"
+            : "../Images/TürZu.png";
+
+        // Nur ändern, wenn sich das Bild tatsächlich ändern muss
+        if (image.getAttribute("src") !== newSrc) {
+            image.src = newSrc;
+            console.log("Changed src");
+        }
+    }
+}
+
+let openedDoor = false;
+
+window.addEventListener("pageshow", () => {
+    openedDoor = false;
+});
+
+function openDoor(door) {
+    // if (!byDoor) return;
+    if (!door) return;
+
+
+    if (door.dataset.tutorial === "true") {
+        completeTutorialTask("doorCheck");
+    }
+    else if (!openedDoor) {
+        openedDoor = true;
+        window.location.href = door.dataset.link;
+    }
+}
+
+
+
+
+
+const door = document.querySelector(".project-entry");
+const image = door.querySelector("img");
+const bounds = image.getBoundingClientRect();
+const doorX = bounds.left + window.scrollX;
+const doorY = bounds.bottom + window.scrollY - 40; // Spieler etwas oberhalb der Tür positionieren
+const player = new Player(doorX, doorY, keys, platforms);
+
+
+
+const elevatorControls = document.getElementById("elevator-controls");
+
+elevatorControls.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-floor]");
+
+    if (!button || elevatorMoving) return;
+
+    const floorNumber = button.dataset.floor;
+    selectElevatorFloor(floorNumber);
+});
+
+
+
+function animate(timestamp) {
+    const deltaTime = timestamp - lastTime;
+    lastTime = timestamp;
+
+    ctx.clearRect(
+        0,
+        0,
+        window.innerWidth,
+        window.innerHeight
+    );
+    player.update(deltaTime);
+    player.draw(ctx);
+
+
+
+    for (const platform of platforms) {
+        platform.getMovement(deltaTime);
+
+        const element = platform.element;
+        const isActive = platform === player.activePlatform;
+
+        if (element.classList.contains("floor")) {
+            element.classList.toggle("player-hover", isActive);
+        }
+
+        if (element.classList.contains("elevator-cabin")) {
+
+            element.classList.toggle("player-hover", isActive);
+
+            const controls = document.getElementById("elevator-controls");
+            controls.style.display = isActive ? "flex" : "none";
+        }
+
+        if (element.classList.contains("elevator-cabin")) {
+            element.classList.toggle("player-hover", isActive);
+
+            const controls = document.getElementById("elevator-controls");
+            controls.style.display = isActive && !elevatorMoving ? "flex" : "none";
+
+        }
+    }
+
+    if (elevatorMoving) {
+        const cabin = document.getElementById("elevator-cabin");
+        const currentY = parseFloat(getComputedStyle(cabin).bottom);
+
+        const difference = elevatorTargetY - currentY;
+        const movement = elevatorSpeed * (deltaTime / 16.67);
+
+        if (Math.abs(difference) <= movement) {
+            cabin.style.bottom = `${elevatorTargetY}px`;
+            elevatorMoving = false;
+        } else {
+            cabin.style.bottom = `${currentY + Math.sign(difference) * movement}px`;
+        }
+    }
+
+    checkDoorCollision()
+
+    // Nächsten Animationsframe starten
+    requestAnimationFrame(animate);
+}
+
+// Animation starten
+animate();
