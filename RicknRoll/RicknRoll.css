@@ -15,6 +15,15 @@
     --building-width: 620px;
     --elevator-width: 65px;
     --elevator-gap: 10px;
+    /* Window dimensions */
+    --window-width: 20%;
+    --window-height: 20%;
+    --window-gap: 20%;
+
+    --wall-color: #26384a;
+
+    --backdrop-length: 90%;
+
 }
 
 .city-container {
@@ -61,68 +70,183 @@
     flex-direction: column-reverse;
 }
 
+/* Floors */
+
 .floor {
     height: var(--floor-height);
-    background: #26384a;
-    border: 2px solid #52677e;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    color: white;
     position: relative;
-    
-}
+    /* overflow: hidden; */
 
-.floor-content {
-    position: absolute;
-    inset: 0;
-    text-align: center;
-}
+    border: 2px solid #52677e;
+    box-sizing: border-box;
 
-.floor-content h2 {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    margin: 0;
     color: white;
-    transform: translateY(-50%);
-    transition: top 0.5s ease, transform 0.5s ease;
-}
-
-.floor.player-hover .floor-content h2 {
-    top: 30px;
-    transform: translateY(0);
 }
 
 /* Different floor colors */
 
 .floor-3 {
-    background: #303449;
+    background: radial-gradient(ellipse at 50% 0%,
+            #596080 0%,
+            #303449 75%);
 }
 
 .floor-2 {
-    background: #293d50;
+    background: radial-gradient(ellipse at 50% 0%,
+            #49677e 0%,
+            #293d50 75%);
 }
 
 .floor-1 {
-    background: #49304e;
+    background: radial-gradient(ellipse at 50% 0%,
+            #75517a 0%,
+            #49304e 75%);
 }
 
 .floor-0 {
-    background: #26384a;
+    background: var(--wall-color);
 }
+
+/* Floor title */
+
+.floor-title {
+    position: absolute;
+    top: 15px;
+    left: 0;
+    width: 100%;
+    margin: 0;
+
+    text-align: center;
+    color: white;
+
+    z-index: 3;
+}
+
+/* Floor content */
+
+.floor-content {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+
+
+    padding: 60px 5% 20px;
+    box-sizing: border-box;
+
+    text-align: left;
+    color: white;
+}
+
+.floor-info {
+    width: 100%;
+}
+
+.floor-info h3 {
+    margin-top: 0px;
+    font-size: x-large;
+}
+
+.floor-info p {
+    margin-top: -15px;
+    line-height: 1.6;
+    font-size: larger;
+}
+
+.floor-info ul {
+    margin-top: -15px;
+}
+
+.floor-info li {
+    margin: 5px;
+    font-size: larger;
+}
+
+/* Floor information is hidden behind the wall
+   until the player enters or the mouse hovers */
+
+.floor-wall {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    opacity: 1;
+    transition: opacity 0.5s ease;
+}
+
+.floor:hover .floor-wall,
+.floor.player-hover .floor-wall {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Alle Wandstücke */
+.wall-top,
+.wall-bottom,
+.wall-left,
+.wall-right,
+.wall-middle {
+    position: absolute;
+    background: var(--wall-color);
+}
+
+/* Vertikale Position der Fenster */
+.wall-top,
+.wall-bottom {
+    left: 0;
+    width: 100%;
+    height: calc((100% - var(--window-height)) / 2);
+}
+
+.wall-top {
+    top: 0;
+}
+
+.wall-bottom {
+    bottom: 0;
+}
+
+/* Äußere Seitenwände */
+.wall-left,
+.wall-right {
+    top: calc((100% - var(--window-height)) / 2);
+    height: var(--window-height);
+    width: calc((100% - 2 * var(--window-width) - var(--window-gap)) / 2);
+}
+
+.wall-left {
+    left: 0;
+}
+
+.wall-right {
+    right: 0;
+}
+
+/* Mittlere Wand */
+.wall-middle {
+    top: calc((100% - var(--window-height)) / 2);
+    left: calc(50% - var(--window-gap) / 2);
+    width: var(--window-gap);
+    height: var(--window-height);
+}
+
+/* Club entrance */
 
 .floor-0 .project-entry {
     right: 15%;
     width: 15%;
     height: auto;
-    z-index: 1;
+    z-index: 20;
+}
+
+.floor-0 .project-entry:hover,
+.floor-0 .project-entry.player-hover {
+    --backdrop-length: 95%;
 }
 
 .floor-0 h1 {
+    color: #c1e9ff;
     font-size: 300%;
     position: absolute;
     top: 20%;
@@ -130,14 +254,16 @@
     transform: translateX(-50%);
     text-align: center;
     margin: 0;
+    text-shadow: 0 0 20px #36b9ff;
 }
+
 
 .door-backdrop {
     position: absolute;
     top: 10%;
     left: 20%;
     width: 60%;
-    height: 85%;
+    height: var(--backdrop-length);
     filter: blur(6px);
     animation: rgbGlow 2s linear infinite;
 
@@ -164,27 +290,6 @@
     }
 }
 
-.floor-info {
-    position: absolute;
-    top: 75px;
-    left: 5%;
-    width: 90%;
-
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-    color: white;
-
-    transition: max-height 0.5s ease, opacity 0.4s ease;
-}
-
-.floor.player-hover .floor-info {
-    max-height: 350px;
-    opacity: 1;
-}
-
-
-
 /* Elevator */
 
 .elevator {
@@ -198,7 +303,7 @@
     height: calc(4 * var(--floor-height));
 
     background: #202b39;
-    border: 2px solid #52677e;
+    border: 2px solid var(--wall-color);
 }
 
 .elevator-cabin {
@@ -208,8 +313,9 @@
     width: 100%;
     height: 120px;
 
-    background: #52677e;
-    border: 2px solid #a1b5c9;
+    background: #3a5570;
+    ;
+    border: 2px solid #6b86a1;
     box-sizing: border-box;
 }
 
@@ -231,19 +337,20 @@
     padding: 8px 12px;
     background: #26384a;
     color: white;
-    border: 1px solid #52677e;
+    border: 1px solid var(--wall-color);
     cursor: pointer;
     white-space: nowrap;
 }
 
 .elevator-controls button:hover {
-    background: #52677e;
+    background: #496e94;
+    border: 1px solid #85add6
 }
 
 /* Spieler steht auf der Elevator-Kabine */
 .elevator-cabin.player-hover {
-    border-color: #02fd17;
-    box-shadow: 0 0 10px #02fd17;
+    border-color: #64e4f5;
+    box-shadow: 0 0 10px #02d7fd;
 }
 
 
@@ -254,13 +361,15 @@
 
 
 
+html {
+    min-height: 100%;
+}
 
-html,
 body {
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100%;
+    min-height: 100vh;
 }
 
 
@@ -295,18 +404,24 @@ h1 {
 }
 
 
+.metro-building .project-entry {
+    bottom: -4px;
+}
+
 .project-entry img {
     width: 100%;
     height: auto;
     display: block;
     transform: scaleX(-1);
+    z-index: 20;
 }
 
 .project-entry {
     position: absolute;
-    bottom: 0;
+    bottom: -8px;
     width: 25%;
     height: auto;
+    z-index: 20;
 }
 
 .project-entry:hover img {

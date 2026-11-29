@@ -136,18 +136,31 @@ function checkDoorCollision() {
     for (const door of doors) {
         const image = door.querySelector("img");
 
+        // Spieler öffnet genau diese Tür
+        door.classList.toggle("player-hover", door === currentDoor);
+
         const newSrc = door === currentDoor
             ? "../Images/TürOffen.png"
             : "../Images/TürZu.png";
 
-        // Nur ändern, wenn sich das Bild tatsächlich ändern muss
         if (image.getAttribute("src") !== newSrc) {
             image.src = newSrc;
             console.log("Changed src");
         }
     }
 }
+const floor = document.querySelector(".floor-3");
+const body = document.body;
 
+document.addEventListener("mousemove", (event) => {
+    const element = document.elementFromPoint(event.clientX, event.clientY);
+
+    console.log({
+        mouse: [event.clientX, event.clientY],
+        element: element,
+        floor: element?.closest(".floor")
+    });
+});
 let openedDoor = false;
 
 window.addEventListener("pageshow", () => {
