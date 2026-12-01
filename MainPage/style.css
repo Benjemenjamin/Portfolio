@@ -85,7 +85,6 @@ nav a {
     height: 100%;
     box-sizing: border-box;
     border: 1px solid #ccc;
-    padding: 20px;
 }
 
 .project-card img {
@@ -95,7 +94,7 @@ nav a {
 }
 
 .project-content {
-    margin-top: 20px;
+    margin-top: 0px;
 }
 
 
@@ -186,10 +185,12 @@ footer {
 }
 
 .project-entry {
-    width: 10%;
+    width: 15%;
     height: auto;
     flex-shrink: 0;
-    align-self: flex-end;
+    position: relative;
+    bottom: 0%;
+    top: 4%;
 }
 
 
