@@ -13,16 +13,22 @@
     <header class="hud">
         <nav>
             <a href="#home">Start</a>
-            <a href="#electryca">Electryca</a>
-            <a href="#home-sweet-home">Home Sweet Home</a>
-            <a href="#rick-n-roll">Rick´n Roll</a>
-            <a href="#zwielicht">Zwielicht der Hieroglyphen</a>
+            <a href="#university-projects">University</a>
             <a href="#personal-projects">Personal</a>
             <a href="#about">About Me</a>
             <a href="#contact">Contact</a>
         </nav>
         <div class="track"><span></span></div>
     </header>
+
+
+    <!-- PARALLAX BACKGROUND -->
+    <div class="sky">
+        <div class="parallax-layer far"></div>
+        <div class="parallax-layer mid"></div>
+        <div class="parallax-layer near"></div>
+    </div>
+
 
     <div class="ground"></div>
 
@@ -62,6 +68,7 @@
             <div class="district-sign">University</div>
 
             <article class="project-card" id="electryca">
+
                 <h4>Electryca - Breaking Fear</h4>
                 <img class="shot" src="Images/MainMenu.png" alt="">
                 <p class="tagline">First-person horror in an abandoned factory, hunted by a deadly robot.</p>
@@ -82,9 +89,13 @@
                     </ul>
                     <div class="project-entry" data-link="HomeSweetHome/HomeSweetHome.html"><img src="Images/TürZu.png"
                             alt="Enter Home Sweet Home"></div>
+                    <div class="tower-top" aria-hidden="true"></div>
                 </article>
             </article>
             <div class="elevator"></div>
+            <div class="elevator-shaft"></div>
+
+
 
             <article class="project-card" id="rick-n-roll">
                 <h4>Rick´n Roll</h4>
@@ -107,9 +118,13 @@
                     </ul>
                     <div class="project-entry" data-link="Zwielicht_der_Hieroglyphen/Hieroglyphen.html"><img
                             src="Images/TürZu.png" alt="Enter Zwielicht der Hieroglyphen"></div>
+                    <div class="tower-top" aria-hidden="true"></div>
                 </article>
             </article>
             <div class="elevator"></div>
+            <div class="elevator-shaft"></div>
+
+
         </section>
 
         <section id="personal-projects" class="district personal">
@@ -134,9 +149,13 @@
                     </ul>
                     <div class="project-entry" data-link="Zwielicht_der_Hieroglyphen/Hieroglyphen.html"><img
                             src="Images/TürZu.png" alt="Enter project"></div>
+                    <div class="tower-top" aria-hidden="true"></div>
                 </article>
             </article>
             <div class="elevator"></div>
+            <div class="elevator-shaft"></div>
+
+
         </section>
 
         <section id="about" class="plaza">
@@ -183,12 +202,6 @@
                 scrollTo({ left: scrollX + r.left + r.width / 2 - innerWidth / 2, behavior: "smooth" });
             }));
 
-            addEventListener("wheel", e => {
-                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-                    e.preventDefault();
-                    scrollBy({ left: e.deltaY });
-                }
-            }, { passive: false });
         })();
     </script>
 </body>

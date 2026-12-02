@@ -3,6 +3,72 @@ import { Platform } from "../CommonClasses/platform.js";
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+
+
+
+
+// PARALLAX-STADT
+const sky = document.querySelector(".sky");
+const parallaxLayers = document.querySelectorAll(".parallax-layer");
+
+function updateParallax() {
+    const scrollX = window.scrollX;
+
+    // Ebenen über die gesamte Weltbreite erstrecken
+    const worldWidth = document.documentElement.scrollWidth;
+
+    parallaxLayers.forEach(layer => {
+        layer.style.width = `${worldWidth}px`;
+
+        const ratio = parseFloat(
+            getComputedStyle(layer).getPropertyValue("--ratio")
+        );
+
+        layer.style.transform =
+            `translate3d(${-scrollX / ratio}px, 0, 0)`;
+    });
+
+    // Farbwechsel zwischen University und Personal
+    const university = document.querySelector("#university-projects");
+    const personal = document.querySelector("#personal-projects");
+
+    if (university && personal) {
+        const universityCenter =
+            university.getBoundingClientRect().left +
+            scrollX +
+            university.offsetWidth / 2;
+
+        const personalCenter =
+            personal.getBoundingClientRect().left +
+            scrollX +
+            personal.offsetWidth / 2;
+
+        const viewportCenter = scrollX + window.innerWidth / 2;
+
+        const progress = Math.max(0, Math.min(
+            1,
+            (viewportCenter - universityCenter) /
+            (personalCenter - universityCenter)
+        ));
+
+        sky.style.setProperty("--p", progress);
+    }
+}
+
+// Aktualisieren, wenn sich die Scrollposition verändert
+window.addEventListener("scroll", updateParallax, { passive: true });
+window.addEventListener("resize", updateParallax);
+
+// Initialisierung
+updateParallax();
+
+
+
+
+
+
+
+
 // Einstellungen
 const MIN_DRAG_DISTANCE = 15;
 const PROJECTILE_RADIUS = 7;
@@ -104,6 +170,7 @@ document.addEventListener("keydown", (event) => {
                 player.jump();
                 completeTutorialTask("jumpCheck");
                 keys["spacePressed"] = true;
+
             }
             break;
 
@@ -112,12 +179,14 @@ document.addEventListener("keydown", (event) => {
             if (!keys["sPressed"]) {
                 keys["sPressed"] = true;
                 completeTutorialTask("downCheck");
+
             }
             break;
 
         case "KeyA":
             console.log("a");
             pressedA = true
+
             if (pressedA && pressedB) {
                 completeTutorialTask("moveCheck");
             }
@@ -126,6 +195,7 @@ document.addEventListener("keydown", (event) => {
         case "KeyD":
             console.log("d");
             pressedB = true
+
             if (pressedA && pressedB) {
                 completeTutorialTask("moveCheck");
             }
@@ -157,9 +227,75 @@ window.addEventListener("keydown", (event) => {
     }
 });
 
+let targetScrollX = window.scrollX;
+let currentScrollX = window.scrollX;
+let scrolling = false;
+let scrollAnimation = null;
+window.addEventListener("wheel", e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+
+        // Manuelle Steuerung übernehmen
+        manualScrolling = true;
+
+        if (!scrolling) {
+            // Eventuell laufende native Scrollanimation abbrechen
+            window.scrollTo({
+                left: window.scrollX,
+                behavior: "instant"
+            });
+
+            currentScrollX = window.scrollX;
+            targetScrollX = currentScrollX;
+        }
+
+        targetScrollX += e.deltaY;
+
+        const maxScroll = document.documentElement.scrollWidth - window.innerWidth;
+        targetScrollX = Math.max(0, Math.min(targetScrollX, maxScroll));
+
+        if (!scrolling) {
+            scrolling = true;
+            scrollAnimation = requestAnimationFrame(smoothScroll);
+        }
+    }
+}, { passive: false });
+
+function smoothScroll() {
+
+    if (!manualScrolling) {
+        scrolling = false;
+        scrollAnimation = null;
+        return;
+    }
+
+    const difference = targetScrollX - currentScrollX;
+
+    currentScrollX += difference * 0.08;
+
+    window.scrollTo({
+        left: currentScrollX,
+        behavior: "instant"
+    });
+
+    if (Math.abs(difference) > 0.5) {
+        scrollAnimation = requestAnimationFrame(smoothScroll);
+    } else {
+        currentScrollX = targetScrollX;
+
+        window.scrollTo({
+            left: targetScrollX,
+            behavior: "instant"
+        });
+
+        scrolling = false;
+        scrollAnimation = null;
+    }
+}
+
+
 
 function checkPlayerVisibility() {
-
 
     const playerMoving =
         keys["a"] ||
@@ -170,24 +306,77 @@ function checkPlayerVisibility() {
         keys["space"] ||
         keys["s"];
 
-    if (playerMoving) {
-        manualScrolling = false;
-    }
-
-    if (manualScrolling) return;
-
     const playerScreenX = player.x - window.scrollX;
     const playerScreenY = player.y - window.scrollY;
 
-    const margin = window.innerWidth * 0.3;
-    const right = playerScreenX + player.width;
-    if (playerScreenX < margin) {
-        window.scrollBy({ left: playerScreenX - margin, behavior: "instant" });
-    } else if (right > window.innerWidth - margin) {
-        window.scrollBy({ left: right - (window.innerWidth - margin), behavior: "instant" });
+    const playerVisible =
+        playerScreenX + player.width > 0 &&
+        playerScreenX < window.innerWidth &&
+        playerScreenY + player.height > 0 &&
+        playerScreenY < window.innerHeight;
+
+    // Spieler ist sichtbar: normale Randverfolgung
+    if (playerVisible && playerMoving) {
+
+        const margin = window.innerWidth * 0.3;
+        const right = playerScreenX + player.width;
+
+        if (playerScreenX < margin) {
+            console.log("Damn");
+
+            window.scrollBy({
+                left: playerScreenX - margin,
+                behavior: "smooth"
+            });
+        } else if (right > window.innerWidth - margin) {
+            console.log("Damn2");
+            window.scrollBy({
+                left: right - (window.innerWidth - margin),
+                behavior: "smooth"
+            });
+        }
+
+        return;
     }
 
+    // Spieler ist unsichtbar und bewegt sich nicht: nichts tun
+    if (!playerMoving) return;
+
+    // Manuelles Scrollen beenden
+    manualScrolling = false;
+
+    if (scrollAnimation !== null) {
+        cancelAnimationFrame(scrollAnimation);
+        scrollAnimation = null;
+    }
+
+    scrolling = false;
+
+    currentScrollX = window.scrollX;
+    targetScrollX = window.scrollX;
+
+    // Spieler wieder ins Sichtfeld holen
+    const margin = window.innerWidth * 0.3;
+    const right = playerScreenX + player.width;
+
+    if (playerScreenX < margin) {
+        console.log("Fuck");
+
+        window.scrollBy({
+            left: playerScreenX - margin,
+            behavior: "smooth"
+        });
+    } else if (right > window.innerWidth - margin) {
+        console.log("Fuck2");
+
+        window.scrollBy({
+            left: right - (window.innerWidth - margin),
+            behavior: "smooth"
+        });
+    }
 }
+
+
 let byDoor = false;
 function checkDoorCollision() {
     const doors = document.querySelectorAll(".project-entry");
@@ -224,9 +413,8 @@ function checkDoorCollision() {
     for (const door of doors) {
         const image = door.querySelector("img");
 
-        const newSrc = door === currentDoor
-            ? "Images/TürOffen.png"
-            : "Images/TürZu.png";
+        const isOpen = door === currentDoor || door.matches(":hover");
+        const newSrc = isOpen ? "Images/TürOffen.png" : "Images/TürZu.png";
 
         // Nur ändern, wenn sich das Bild tatsächlich ändern muss
         if (image.getAttribute("src") !== newSrc) {
@@ -260,104 +448,7 @@ function openDoor(door) {
     }
 }
 
-// Aktive Projektile
-const projectiles = [];
 
-class Projectile {
-    x;
-    y;
-    vx;
-    vy;
-
-    constructor(x, y, vx, vy) {
-        this.x = x;
-        this.y = y;
-        this.vx = vx;
-        this.vy = vy;
-    }
-
-    draw() {
-        ctx.beginPath();
-        const screenX = this.x - window.scrollX;
-        const screenY = this.y - window.scrollY;
-
-        ctx.arc(
-            screenX,
-            screenY,
-            PROJECTILE_RADIUS,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fillStyle = "#e74c3c";
-        ctx.fill();
-    }
-
-    update() {
-        this.x += this.vx;
-        this.y += this.vy;
-    }
-}
-
-
-
-class Enemy {
-    x;
-    y;
-    speed;
-    radius;
-    color;
-    points;
-    constructor(x, y, speed, radius, color, points) {
-        this.x = x;
-        this.y = y;
-        this.speed = speed;
-        this.radius = radius;
-        this.color = color;
-        this.points = points;
-    }
-
-    draw() {
-        ctx.beginPath();
-        const screenX = this.x - window.scrollX;
-        const screenY = this.y - window.scrollY;
-
-        ctx.arc(
-            screenX,
-            screenY,
-            this.radius,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fillStyle = this.color;
-        ctx.fill();
-    }
-
-    update() {
-        // Aktuelle Mausposition im Dokument
-        const targetX = mouseX + window.scrollX;
-        const targetY = mouseY + window.scrollY;
-
-        // Richtung zur Maus berechnen
-        const dx = targetX - this.x;
-        const dy = targetY - this.y;
-
-        const distance = Math.hypot(dx, dy);
-
-        // Nur bewegen, wenn der Gegner nicht direkt auf der Maus liegt
-        if (distance > 0) {
-            this.x += (dx / distance) * this.speed;
-            this.y += (dy / distance) * this.speed;
-        }
-    }
-}
-
-class fastEnemy extends Enemy {
-    constructor(x, y) {
-        super(x, y, 5, 15, "#3498db", 2);
-    }
-}
 
 
 let mouseX = 0;
@@ -373,77 +464,7 @@ function completeTutorialTask(taskId) {
     checkbox.classList.add("completed");
 }
 
-const enemies = [];
 
-function spawnEnemy() {
-    if (currentEnemies >= maxEnemies) return;
-
-    const pageWidth = document.documentElement.scrollWidth;
-    const pageHeight = document.documentElement.scrollHeight;
-
-    let x = Math.random() * pageWidth
-    let y = Math.random() * pageHeight
-
-    let enemy;
-
-    if (Math.random() < 0.7) {
-        enemy = new Enemy(x, y, 3, 20, "#000000", 1);
-    } else {
-        enemy = new fastEnemy(x, y);
-    }
-    enemies.push(enemy);
-    currentEnemies++;
-}
-setInterval(() => {
-    spawnEnemy();
-}, 1500);
-
-
-function handleEnemyCollisions() {
-    for (let i = 0; i < enemies.length; i++) {
-        for (let j = i + 1; j < enemies.length; j++) {
-            const a = enemies[i];
-            const b = enemies[j];
-
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const distance = Math.hypot(dx, dy);
-
-            const minDistance = a.radius + b.radius;
-
-            if (distance < minDistance && distance > 0) {
-                const overlap = minDistance - distance;
-
-                const nx = dx / distance;
-                const ny = dy / distance;
-
-                // Beide Gegner voneinander wegschieben
-                a.x -= nx * overlap / 2;
-                a.y -= ny * overlap / 2;
-
-                b.x += nx * overlap / 2;
-                b.y += ny * overlap / 2;
-            }
-        }
-        const enemy = enemies[i];
-        for (let j = projectiles.length - 1; j >= 0; j--) {
-            const projectile = projectiles[j];
-            const dx = projectile.x - enemy.x;
-            const dy = projectile.y - enemy.y;
-            const distance = Math.hypot(dx, dy);
-
-            if (distance < enemy.radius + PROJECTILE_RADIUS) {
-                // Projektil und Gegner entfernen
-                projectiles.splice(j, 1);
-                enemies.splice(i, 1);
-                currentEnemies--;
-                points += enemy.points;
-                console.log(points);
-                break;
-            }
-        }
-    }
-}
 
 
 // Canvas an die Fenstergröße anpassen
@@ -483,49 +504,10 @@ document.addEventListener("mousedown", (event) => {
     startY = event.clientY;
 });
 
-// Maustaste loslassen: Projektil abschießen
-document.addEventListener("mouseup", (event) => {
-    if (!dragging || event.button !== 0) return;
-
-    dragging = false;
-
-    const endX = event.clientX;
-    const endY = event.clientY;
-
-    const dx = startX - endX;
-    const dy = startY - endY;
-
-    const distance = Math.hypot(dx, dy);
-
-    // Kleine Bewegungen gelten als normale Klicks
-    if (distance < MIN_DRAG_DISTANCE) return;
-
-    // Flugrichtung entgegen der Zugrichtung
-    const directionX = dx / distance;
-    const directionY = dy / distance;
-
-    // Zugdistanz bestimmt die Geschwindigkeit
-    const speed = Math.min(
-        distance * SPEED_PER_PIXEL,
-        MAX_PROJECTILE_SPEED
-    );
-
-    // Neues Projektil erzeugen
-    projectiles.push(new Projectile(
-        startX + window.scrollX,
-        startY + window.scrollY,
-        directionX * speed,
-        directionY * speed
-    ));
-
-});
 
 
 
-// Ziehvorgang abbrechen, wenn das Fenster den Fokus verliert
-window.addEventListener("blur", () => {
-    dragging = false;
-});
+
 
 // Projektile bewegen und zeichnen
 function animate(timestamp) {
@@ -560,9 +542,9 @@ function animate(timestamp) {
                 }
 
                 const cardTop = targetCard.getBoundingClientRect().top;
-                const elevatorTop = elevator.getBoundingClientRect().top;
+                const elevatorBottom = elevator.getBoundingClientRect().bottom;
 
-                const distance = elevatorTop - cardTop;
+                const distance = elevatorBottom - cardTop;
 
                 elevator.style.setProperty("--elevator-distance", `${distance}`);
 
@@ -581,6 +563,7 @@ function animate(timestamp) {
     player.draw(ctx);
     checkPlayerVisibility();
     checkDoorCollision()
+
 
     requestAnimationFrame(animate);
 }

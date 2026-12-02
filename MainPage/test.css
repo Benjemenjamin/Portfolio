@@ -8,6 +8,7 @@
     --accent: #55d6c2;
     --ground: 90px;
     --gap: 60px;
+    --cabin-w: 64px;
     --f-h: clamp(230px, calc((100vh - 220px) / 2), 340px);
     /* Höhe einer Etage */
     --w: clamp(440px, 30vw, 520px);
@@ -61,13 +62,14 @@ body {
 
 .hud nav {
     display: flex;
-    gap: 6px;
+    justify-content: center;
+    gap: 30px;
     padding: 10px 16px;
     overflow-x: auto;
 }
 
 .hud a {
-    flex: none;
+    /* flex: none; */
     padding: 6px 12px;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -119,7 +121,7 @@ body {
     z-index: 1;
     display: flex;
     align-items: flex-end;
-    gap: 120px;
+    gap: 800px;
     width: max-content;
     height: 100vh;
     padding: 0 10vw var(--ground) 6vw;
@@ -207,13 +209,17 @@ body {
     height: auto;
 }
 
+.project-entry {
+    cursor: pointer;
+}
+
 .tutorial-door {
-    top: -100px;
-    bottom: auto;
+    /* top: -100px; */
+    bottom: 0%;
     right: auto;
-    left: 50%;
+    left: 70%;
     margin-left: -40px;
-    width: 80px;
+    width: 60px;
 }
 
 /* Vordach über der Tür */
@@ -300,16 +306,59 @@ body {
 /* obere Etage sitzt links auf der unteren: gleiche Höhe, gleiche Schrift, nur um die schmale Terrasse kürzer */
 .project-card.upper {
     position: absolute;
-    bottom: 100%;
+    bottom: 100.5%;
     left: -1px;
-    width: calc(var(--w) - var(--terrace-w));
+    /* width: calc(var(--w) - var(--terrace-w)); */
+    width: var(--w);
 }
 
 .project-card:has(> .upper) {
     border-radius: 0 12px 0 0;
 }
 
-.project-card:hover,
+
+/* DRITTE ETAGE: reine Kulisse ohne Inhalt, ragt oben aus dem Bild.
+   HTML: in jeder oberen Etage (.project-card.upper) vor dem schließenden </article>:
+   <div class="tower-top" aria-hidden="true"></div> */
+
+.tower-top {
+    position: absolute;
+    bottom: 100%;
+    left: -1px;
+    width: calc(100% + 2px);
+    height: var(--f-h);
+    pointer-events: none;
+    /* kein Hover auf der Kulisse, sonst leuchtet die obere Etage mit */
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    background:
+        /* url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='168' viewBox='0 0 240 168'%3E%3Crect x='59' y='12' width='26' height='36' rx='2' fill='%23f4d58a' fill-opacity='.5'/%3E%3Crect x='71' y='12' width='2' height='36' fill='%2339435a'/%3E%3Crect x='59' y='29' width='26' height='2' fill='%2339435a'/%3E%3Crect x='155' y='68' width='26' height='36' rx='2' fill='%23f4d58a' fill-opacity='.5'/%3E%3Crect x='167' y='68' width='2' height='36' fill='%2339435a'/%3E%3Crect x='155' y='85' width='26' height='2' fill='%2339435a'/%3E%3Crect x='11' y='124' width='26' height='36' rx='2' fill='%23f4d58a' fill-opacity='.5'/%3E%3Crect x='23' y='124' width='2' height='36' fill='%2339435a'/%3E%3Crect x='11' y='141' width='26' height='2' fill='%2339435a'/%3E%3Crect x='203' y='124' width='26' height='36' rx='2' fill='%23f4d58a' fill-opacity='.5'/%3E%3Crect x='215' y='124' width='2' height='36' fill='%2339435a'/%3E%3Crect x='203' y='141' width='26' height='2' fill='%2339435a'/%3E%3C/svg%3E") 50% 14px / 240px 168px repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='56' viewBox='0 0 48 56'%3E%3Crect x='9' y='10' width='30' height='40' rx='3' fill='%2339435a'/%3E%3Crect x='11' y='12' width='26' height='36' rx='2' fill='%231b2029'/%3E%3Crect x='23' y='12' width='2' height='36' fill='%2339435a'/%3E%3Crect x='11' y='29' width='26' height='2' fill='%2339435a'/%3E%3C/svg%3E") 50% 14px / 48px 56px repeat,
+       */
+        var(--surface);
+}
+
+/* Dachkante, falls das Dach bei sehr hohen Fenstern doch sichtbar wird */
+.tower-top::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -8px;
+    right: -8px;
+    height: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+/* die obere Etage trägt jetzt ein Stockwerk: keine runden Ecken */
+.project-card:has(> .tower-top) {
+    border-radius: 0;
+}
+
+
+
+.project-card:hover:not(:has(.project-card:hover)),
 .project-card.near,
 .project-card.player-hover {
     border-color: var(--project-accent);
@@ -330,15 +379,15 @@ body {
 
 .project-card .shot {
     grid-column: 1;
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
     align-self: start;
     width: 100%;
-    height: calc(var(--f-h) - 110px);
+    height: calc(var(--f-h) - 94px);
     object-fit: cover;
     border: 3px solid var(--border);
     border-radius: 6px;
     filter: brightness(0.55);
-    transition: filter 0.4s;
+    transition: 0.4s;
 }
 
 .tagline {
@@ -353,6 +402,8 @@ body {
 .tags {
     grid-column: 2;
     grid-row: 3;
+    align-self: start;
+    align-items: flex-start;
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
@@ -362,23 +413,25 @@ body {
 }
 
 .tags li {
-    padding: 2px 8px;
+    padding: 0.2em 0.65em;
     border: 1px solid var(--border);
     border-radius: 999px;
-    font-size: clamp(12px, 1.4vh, 14px);
+    font-size: clamp(11px, 1.2vh, 13px);
+    line-height: 1.3;
 }
 
 /* Dachkante */
 .project-card::before {
     content: "";
     position: absolute;
-    top: 0;
+    top: -3px;
     left: -8px;
     right: -8px;
     height: 8px;
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 4px;
+    z-index: 1;
 }
 
 /* Fenster: aus, bis der Spieler sich nähert */
@@ -388,30 +441,34 @@ body {
     left: 16px;
     bottom: 14px;
     width: calc((100% - 32px) * 0.46);
-    height: 62px;
-    background: repeating-linear-gradient(90deg, #f4d58a 0 22px, transparent 22px 34px);
-    border-radius: 3px;
-    opacity: 0.1;
-    transition: opacity 0.4s, box-shadow 0.4s;
+    height: 46px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='46' viewBox='0 0 40 46'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9ad'/%3E%3Cstop offset='1' stop-color='%23f0c565'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='7' y='6' width='26' height='34' rx='3' fill='%2339435a'/%3E%3Crect x='9' y='8' width='22' height='30' rx='2' fill='url(%23g)'/%3E%3Crect x='19' y='8' width='2' height='30' fill='%2339435a'/%3E%3Crect x='9' y='22' width='22' height='2' fill='%2339435a'/%3E%3Crect x='5' y='40' width='30' height='3' rx='1' fill='%2339435a'/%3E%3C/svg%3E") 0 0 / 40px 46px space no-repeat;
+    /* aus: dunkle, entsättigte Fenster; an: warmes Licht mit Schein (gleiche Filterfunktionen für weiches Überblenden) */
+    filter: grayscale(1) brightness(0.5) drop-shadow(0 0 0 rgba(244, 213, 138, 0));
+    transition: 0.4s;
 }
 
-.project-card:hover::after,
-.project-card.near::after {
-    opacity: 1;
-    box-shadow: 0 0 22px rgba(244, 213, 138, 0.35);
+.project-card:hover:not(:has(.project-card:hover))::after,
+.project-card.near::after,
+.project-card.player-hover::after {
+    filter: grayscale(0) brightness(1) drop-shadow(0 0 10px rgba(244, 213, 138, 0.55));
+    transition-delay: 0s;
 }
 
-.project-card:hover>.shot,
-.project-card.near>.shot {
+.project-card:hover:not(:has(.project-card:hover))>.shot,
+.project-card.near>.shot,
+.project-card.player-hover>.shot {
     filter: brightness(1);
+    transition-delay: 0s;
 }
 
 /* AUFZUG: Außenlift direkt an der Wand der unteren Etage */
 .elevator {
+    z-index: 2;
     flex: none;
     position: relative;
-    width: 64px;
-    height: 12px;
+    width: var(--cabin-w);
+    height: 120px;
     margin-left: calc(var(--gap) * -1);
     background: var(--surface-2);
     border: 2px solid var(--border);
@@ -421,15 +478,20 @@ body {
         border-color 0.25s;
 }
 
-.elevator::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: 100%;
-    width: 2px;
-    height: calc(var(--f-h) * 2);
-    background: var(--border);
+.elevator-shaft {
+    flex: none;
+    position: relative;
+    z-index: 1;
+    width: var(--cabin-w);
+    height: calc(var(--f-h) * 2.5);
+    margin-left: calc((var(--cabin-w) + var(--gap)) * -1);
+    margin-right: -6px;
+    border: 2px solid var(--border);
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    background: #11151d;
 }
+
 
 .elevator.player-hover {
     transform: translateY(calc(var(--elevator-distance) * -1px));
@@ -469,5 +531,114 @@ html::-webkit-scrollbar {
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
+    }
+}
+
+/* PARALLAX-STADT: Himmel + drei Skyline-Ebenen als SVG-Kacheln (keine Bilddateien).
+   Die Ebenen liegen fest am Fenster; das Skript verschiebt sie mit einem Bruchteil des Scrolls. */
+
+.sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(#10131a, var(--bg, #171a21));
+}
+
+/* Horizont-Schein: türkis bei University, blendet zu lila bei Personal (--p kommt aus dem Skript) */
+.sky::before,
+.sky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.sky::before {
+    background: linear-gradient(to top, rgba(85, 214, 194, 0.16) 0, rgba(85, 214, 194, 0) 90%);
+    opacity: calc(1 - var(--p, 0));
+}
+
+.sky::after {
+    background: linear-gradient(to top, rgba(181, 140, 255, 0.18) 0, rgba(181, 140, 255, 0) 90%);
+    opacity: var(--p, 0);
+}
+
+.parallax-layer {
+    position: fixed;
+    left: 0;
+    bottom: var(--ground, 90px);
+    z-index: 1;
+    pointer-events: none;
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: auto 100%;
+    will-change: transform;
+}
+
+.parallax-layer.far {
+    --ratio: 2.4842;
+    height: 100vh;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='300' viewBox='0 0 1000 300'%3E%3Cpath d='M8 84h56v216h-56zM76 156h57v144h-57zM142 202h40v98h-40zM190 125h58v175h-58zM260 218h39v82h-39zM303 219h37v81h-37zM352 131h30v169h-30zM388 121h56v179h-56zM453 126h38v174h-38zM499 224h32v76h-32zM534 130h43v170h-43zM589 178h57v122h-57zM655 144h40v156h-40zM705 148h46v152h-46zM761 155h33v145h-33zM798 61h54v239h-54zM853 180h44v120h-44zM900 184h60v116h-60z' fill='%231f2733'/%3E%3C/svg%3E"),
+        linear-gradient(to bottom,
+            transparent 65%,
+            #1f2733 65%);
+
+    background-size:
+        auto 60%,
+        100% 100%;
+
+    background-position:
+        0 calc(100% - 220px),
+        0 0;
+
+    background-repeat:
+        repeat-x,
+        no-repeat;
+}
+
+.parallax-layer.mid {
+    --ratio: 2.3294;
+    height: 80vh;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='340' viewBox='0 0 1200 340'%3E%3Cpath d='M8 103h58v237h-58zM67 151h41v189h-41zM114 161h64v179h-64zM180 215h86v125h-86zM273 210h40v130h-40zM320 228h41v112h-41zM372 178h71v162h-71zM451 128h80v212h-80zM536 212h43v128h-43zM579 186h77v154h-77zM658 211h79v129h-79zM748 155h63v185h-63zM816 200h76v140h-76zM897 232h76v108h-76zM980 131h51v209h-51zM1040 137h68v203h-68zM1110 118h51v222h-51z' fill='%231a202b'/%3E%3Cpath d='M45 111h3v4h-3zM45 123h3v4h-3zM15 147h3v4h-3zM15 159h3v4h-3zM35 159h3v4h-3zM25 171h3v4h-3zM45 171h3v4h-3zM45 183h3v4h-3zM45 195h3v4h-3zM55 207h3v4h-3zM15 231h3v4h-3zM45 243h3v4h-3zM35 267h3v4h-3zM45 279h3v4h-3zM35 291h3v4h-3zM74 159h3v4h-3zM94 159h3v4h-3zM84 195h3v4h-3zM74 267h3v4h-3zM84 279h3v4h-3zM161 169h3v4h-3zM141 265h3v4h-3zM151 277h3v4h-3zM151 289h3v4h-3zM141 313h3v4h-3zM197 283h3v4h-3zM207 283h3v4h-3zM217 295h3v4h-3zM237 295h3v4h-3zM207 307h3v4h-3zM187 319h3v4h-3zM290 218h3v4h-3zM300 230h3v4h-3zM280 254h3v4h-3zM290 290h3v4h-3zM337 236h3v4h-3zM347 236h3v4h-3zM327 260h3v4h-3zM337 260h3v4h-3zM347 320h3v4h-3zM379 210h3v4h-3zM409 210h3v4h-3zM379 246h3v4h-3zM389 282h3v4h-3zM419 282h3v4h-3zM498 172h3v4h-3zM458 184h3v4h-3zM498 208h3v4h-3zM468 232h3v4h-3zM518 232h3v4h-3zM488 256h3v4h-3zM498 268h3v4h-3zM518 268h3v4h-3zM563 316h3v4h-3zM596 218h3v4h-3zM616 230h3v4h-3zM616 242h3v4h-3zM586 266h3v4h-3zM626 266h3v4h-3zM616 290h3v4h-3zM636 290h3v4h-3zM596 302h3v4h-3zM606 302h3v4h-3zM626 302h3v4h-3zM636 302h3v4h-3zM616 314h3v4h-3zM715 243h3v4h-3zM675 255h3v4h-3zM675 279h3v4h-3zM675 303h3v4h-3zM715 303h3v4h-3zM765 163h3v4h-3zM795 163h3v4h-3zM755 175h3v4h-3zM765 175h3v4h-3zM785 175h3v4h-3zM795 175h3v4h-3zM775 199h3v4h-3zM755 211h3v4h-3zM765 211h3v4h-3zM755 235h3v4h-3zM795 247h3v4h-3zM785 259h3v4h-3zM775 271h3v4h-3zM765 307h3v4h-3zM823 208h3v4h-3zM823 220h3v4h-3zM853 220h3v4h-3zM863 220h3v4h-3zM833 244h3v4h-3zM823 256h3v4h-3zM843 256h3v4h-3zM823 292h3v4h-3zM843 316h3v4h-3zM914 264h3v4h-3zM934 264h3v4h-3zM914 288h3v4h-3zM904 324h3v4h-3zM914 324h3v4h-3zM954 324h3v4h-3zM997 187h3v4h-3zM987 199h3v4h-3zM997 235h3v4h-3zM1007 235h3v4h-3zM1017 259h3v4h-3zM987 283h3v4h-3zM1007 295h3v4h-3zM1007 307h3v4h-3zM1017 307h3v4h-3zM997 319h3v4h-3zM1017 319h3v4h-3zM1047 157h3v4h-3zM1057 169h3v4h-3zM1077 169h3v4h-3zM1077 193h3v4h-3zM1097 193h3v4h-3zM1047 205h3v4h-3zM1077 217h3v4h-3zM1127 126h3v4h-3zM1137 126h3v4h-3zM1137 138h3v4h-3zM1117 150h3v4h-3zM1137 162h3v4h-3zM1117 174h3v4h-3zM1137 174h3v4h-3zM1137 186h3v4h-3zM1147 186h3v4h-3zM1137 258h3v4h-3zM1127 318h3v4h-3z' fill='%23f4d58a' fill-opacity='.55'/%3E%3Cpath d='M15 183h3v4h-3zM45 207h3v4h-3zM55 243h3v4h-3zM84 255h3v4h-3zM131 169h3v4h-3zM121 193h3v4h-3zM141 193h3v4h-3zM227 247h3v4h-3zM280 230h3v4h-3zM290 266h3v4h-3zM290 278h3v4h-3zM327 320h3v4h-3zM379 186h3v4h-3zM429 210h3v4h-3zM409 282h3v4h-3zM458 148h3v4h-3zM498 148h3v4h-3zM488 184h3v4h-3zM468 256h3v4h-3zM508 268h3v4h-3zM563 256h3v4h-3zM586 302h3v4h-3zM715 315h3v4h-3zM795 211h3v4h-3zM785 307h3v4h-3zM843 244h3v4h-3zM997 151h3v4h-3zM1017 211h3v4h-3zM1087 217h3v4h-3zM1057 229h3v4h-3zM1077 313h3v4h-3zM1127 162h3v4h-3zM1117 234h3v4h-3z' fill='%2355d6c2' fill-opacity='.55'/%3E%3C/svg%3E"),
+        linear-gradient(to bottom,
+            transparent 65%,
+            #1a202b 65%);
+
+    background-size:
+        auto 100%,
+        100% 100%;
+
+    background-position:
+        0 calc(100% - 120px),
+        0 0;
+
+    background-repeat:
+        repeat-x,
+        no-repeat;
+}
+
+.parallax-layer.near {
+    --ratio: 2.1;
+    height: 56vh;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='380' viewBox='0 0 1400 380'%3E%3Cpath d='M8 155h67v225h-67zM85 201h60v179h-60zM150 217h112v163h-112zM263 206h114v174h-114zM381 149h104v231h-104zM491 275h112v105h-112zM615 283h62v97h-62zM678 156h92v224h-92zM780 171h111v209h-111zM900 200h102v180h-102zM1011 174h60v206h-60zM1080 220h83v160h-83zM1164 296h57v84h-57zM1229 286h102v94h-102zM41 141h2v14h-2zM206 203h2v14h-2zM646 269h2v14h-2zM1192 282h2v14h-2z' fill='%2314181f'/%3E%3Cpath d='M59 163h4v5h-4zM31 179h4v5h-4zM45 179h4v5h-4zM17 195h4v5h-4zM45 243h4v5h-4zM17 259h4v5h-4zM31 275h4v5h-4zM17 307h4v5h-4zM31 323h4v5h-4zM59 323h4v5h-4zM122 209h4v5h-4zM108 241h4v5h-4zM94 257h4v5h-4zM94 273h4v5h-4zM122 305h4v5h-4zM108 321h4v5h-4zM122 321h4v5h-4zM108 337h4v5h-4zM122 353h4v5h-4zM215 225h4v5h-4zM187 289h4v5h-4zM229 321h4v5h-4zM243 337h4v5h-4zM328 214h4v5h-4zM342 214h4v5h-4zM356 214h4v5h-4zM314 230h4v5h-4zM342 230h4v5h-4zM314 294h4v5h-4zM328 310h4v5h-4zM342 310h4v5h-4zM356 342h4v5h-4zM356 358h4v5h-4zM418 157h4v5h-4zM432 189h4v5h-4zM446 189h4v5h-4zM432 253h4v5h-4zM418 333h4v5h-4zM446 333h4v5h-4zM584 347h4v5h-4zM687 196h4v5h-4zM743 228h4v5h-4zM687 308h4v5h-4zM715 308h4v5h-4zM701 324h4v5h-4zM743 340h4v5h-4zM701 356h4v5h-4zM789 195h4v5h-4zM803 195h4v5h-4zM803 211h4v5h-4zM845 211h4v5h-4zM845 243h4v5h-4zM831 275h4v5h-4zM859 291h4v5h-4zM845 323h4v5h-4zM859 355h4v5h-4zM923 208h4v5h-4zM937 208h4v5h-4zM979 224h4v5h-4zM965 256h4v5h-4zM909 304h4v5h-4zM937 352h4v5h-4zM1034 214h4v5h-4zM1145 228h4v5h-4zM1089 244h4v5h-4zM1089 260h4v5h-4zM1089 292h4v5h-4zM1173 352h4v5h-4zM1201 352h4v5h-4zM1252 310h4v5h-4zM1308 342h4v5h-4z' fill='%23f4d58a' fill-opacity='.55'/%3E%3Cpath d='M31 195h4v5h-4zM122 241h4v5h-4zM356 246h4v5h-4zM418 237h4v5h-4zM432 301h4v5h-4zM743 244h4v5h-4zM831 259h4v5h-4zM817 323h4v5h-4zM909 272h4v5h-4zM923 320h4v5h-4zM1048 246h4v5h-4zM1089 340h4v5h-4z' fill='%2355d6c2' fill-opacity='.55'/%3E%3C/svg%3E"),
+        linear-gradient(to bottom,
+            transparent 75%,
+            #14181f 75%);
+    background-size:
+        auto 110%,
+        100% 100%;
+
+    background-position:
+        0 250%,
+        0 0;
+
+    background-repeat:
+        repeat-x,
+        no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .parallax-layer {
+        transform: none !important;
     }
 }
