@@ -161,7 +161,11 @@ platforms.forEach((platform) => {
 
 document.addEventListener("keydown", (event) => {
     keys[event.key.toLowerCase()] = true;
-
+    if (!event.repeat && ["a", "d", "s", " ", "arrowleft", "arrowright"].includes(event.key.toLowerCase())) {
+        manualScrollUntil = 0;
+        cameraDriven = true;   // Kamera darf sofort wieder übernehmen
+        cancelGlide();         // eine laufende Fahrt über die Leiste wird beendet
+    }
     switch (event.code) {
         case "Space":
             event.preventDefault();
@@ -211,12 +215,12 @@ document.addEventListener("keydown", (event) => {
 
 let manualScrolling = false;
 
-window.addEventListener("wheel", () => {
-    manualScrolling = true;
-});
+
 
 window.addEventListener("touchmove", () => {
     manualScrolling = true;
+    manualScrollUntil = performance.now() + 700;
+    cancelGlide();
 });
 
 window.addEventListener("keydown", (event) => {
@@ -224,156 +228,102 @@ window.addEventListener("keydown", (event) => {
 
     if (scrollKeys.includes(event.key)) {
         manualScrolling = true;
+        cancelGlide();
     }
 });
-
+let manualScrollUntil = 0;    // bis dahin hält die Kamera still (Spieler schaut sich um)
+let cameraDriven = false;     // true, wenn die laufende Ease-Animation von der Kamera stammt
 let targetScrollX = window.scrollX;
 let currentScrollX = window.scrollX;
-let scrolling = false;
-let scrollAnimation = null;
-window.addEventListener("wheel", e => {
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        e.preventDefault();
+let scrollMode = null;      // "ease" (Mausrad, Kamera) | "timed" (Navigationsleiste) | null
+let scrollEase = 0.08;
+let glide = null;
 
-        // Manuelle Steuerung übernehmen
-        manualScrolling = true;
+function easeTo(x, ease, byCamera = false) {
+    scrollMode = "ease";
+    scrollEase = ease;
+    cameraDriven = byCamera;
+    targetScrollX = Math.max(0, Math.min(x, maxScrollX()));
+}
 
-        if (!scrolling) {
-            // Eventuell laufende native Scrollanimation abbrechen
-            window.scrollTo({
-                left: window.scrollX,
-                behavior: "instant"
-            });
+function maxScrollX() {
+    return document.documentElement.scrollWidth - window.innerWidth;
+}
 
-            currentScrollX = window.scrollX;
-            targetScrollX = currentScrollX;
+function cancelGlide() {
+    if (scrollMode === "timed") scrollMode = null;
+    glide = null;
+    window.navScrolling = false;
+}
+
+// Fahrt mit fester Dauer, wird von der Navigationsleiste aufgerufen
+window.glideTo = function (x, duration) {
+    glide = {
+        from: window.scrollX,
+        to: Math.max(0, Math.min(x, maxScrollX())),
+        start: performance.now(),
+        duration
+    };
+    scrollMode = "timed";
+    window.navScrolling = true;
+};
+
+// Läuft in animate() VOR dem Zeichnen: Canvas und HTML sehen im selben Frame dieselbe Position
+function stepScroll(now) {
+    if (scrollMode === "ease") {
+        const diff = targetScrollX - currentScrollX;
+        if (Math.abs(diff) < 0.5) {
+            currentScrollX = targetScrollX;
+            scrollMode = null;
+        } else {
+            currentScrollX += diff * scrollEase;
         }
-
-        targetScrollX += e.deltaY;
-
-        const maxScroll = document.documentElement.scrollWidth - window.innerWidth;
-        targetScrollX = Math.max(0, Math.min(targetScrollX, maxScroll));
-
-        if (!scrolling) {
-            scrolling = true;
-            scrollAnimation = requestAnimationFrame(smoothScroll);
-        }
-    }
-}, { passive: false });
-
-function smoothScroll() {
-
-    if (!manualScrolling) {
-        scrolling = false;
-        scrollAnimation = null;
+    } else if (scrollMode === "timed" && glide) {
+        const t = Math.min(1, (now - glide.start) / glide.duration);
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        currentScrollX = glide.from + (glide.to - glide.from) * eased;
+        if (t >= 1) cancelGlide();
+    } else {
+        currentScrollX = window.scrollX;   // Position übernehmen, falls extern verändert
         return;
     }
 
-    const difference = targetScrollX - currentScrollX;
-
-    currentScrollX += difference * 0.08;
-
-    window.scrollTo({
-        left: currentScrollX,
-        behavior: "instant"
-    });
-
-    if (Math.abs(difference) > 0.5) {
-        scrollAnimation = requestAnimationFrame(smoothScroll);
-    } else {
-        currentScrollX = targetScrollX;
-
-        window.scrollTo({
-            left: targetScrollX,
-            behavior: "instant"
-        });
-
-        scrolling = false;
-        scrollAnimation = null;
-    }
+    window.scrollTo({ left: currentScrollX, behavior: "instant" });
+    updateParallax();
 }
 
+window.addEventListener("wheel", e => {
+    manualScrolling = true;
+    manualScrollUntil = performance.now() + 700;   // Kamera hält still, solange du scrollst
+
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();                        // Seite würde vertikal nicht scrollen, wir übernehmen
+        cancelGlide();
+        const base = scrollMode === "ease" ? targetScrollX : window.scrollX;
+        easeTo(base + e.deltaY, 0.08);
+    }
+}, { passive: false });                            // nötig, damit preventDefault wirkt
 
 
 function checkPlayerVisibility() {
+    if (window.navScrolling) return;                          // Fahrt über die Leiste läuft
+    if (performance.now() < manualScrollUntil) return;        // du scrollst gerade selbst
+    if (scrollMode === "ease" && !cameraDriven) return;       // Mausrad-Animation läuft noch aus
 
     const playerMoving =
-        keys["a"] ||
-        keys["d"] ||
-        keys["arrowleft"] ||
-        keys["arrowright"] ||
-        keys[" "] ||
-        keys["space"] ||
-        keys["s"];
-
-    const playerScreenX = player.x - window.scrollX;
-    const playerScreenY = player.y - window.scrollY;
-
-    const playerVisible =
-        playerScreenX + player.width > 0 &&
-        playerScreenX < window.innerWidth &&
-        playerScreenY + player.height > 0 &&
-        playerScreenY < window.innerHeight;
-
-    // Spieler ist sichtbar: normale Randverfolgung
-    if (playerVisible && playerMoving) {
-
-        const margin = window.innerWidth * 0.3;
-        const right = playerScreenX + player.width;
-
-        if (playerScreenX < margin) {
-            console.log("Damn");
-
-            window.scrollBy({
-                left: playerScreenX - margin,
-                behavior: "smooth"
-            });
-        } else if (right > window.innerWidth - margin) {
-            console.log("Damn2");
-            window.scrollBy({
-                left: right - (window.innerWidth - margin),
-                behavior: "smooth"
-            });
-        }
-
-        return;
-    }
-
-    // Spieler ist unsichtbar und bewegt sich nicht: nichts tun
+        keys["a"] || keys["d"] || keys["arrowleft"] || keys["arrowright"] ||
+        keys[" "] || keys["space"] || keys["s"];
     if (!playerMoving) return;
 
-    // Manuelles Scrollen beenden
-    manualScrolling = false;
-
-    if (scrollAnimation !== null) {
-        cancelAnimationFrame(scrollAnimation);
-        scrollAnimation = null;
-    }
-
-    scrolling = false;
-
-    currentScrollX = window.scrollX;
-    targetScrollX = window.scrollX;
-
-    // Spieler wieder ins Sichtfeld holen
     const margin = window.innerWidth * 0.3;
-    const right = playerScreenX + player.width;
+    const screenX = player.x - window.scrollX;
+    const right = screenX + player.width;
 
-    if (playerScreenX < margin) {
-        console.log("Fuck");
+    let delta = 0;
+    if (screenX < margin) delta = screenX - margin;
+    else if (right > window.innerWidth - margin) delta = right - (window.innerWidth - margin);
 
-        window.scrollBy({
-            left: playerScreenX - margin,
-            behavior: "smooth"
-        });
-    } else if (right > window.innerWidth - margin) {
-        console.log("Fuck2");
-
-        window.scrollBy({
-            left: right - (window.innerWidth - margin),
-            behavior: "smooth"
-        });
-    }
+    if (delta !== 0) easeTo(window.scrollX + delta, 0.12, true);   // true = von der Kamera
 }
 
 
@@ -520,6 +470,7 @@ function animate(timestamp) {
         window.innerHeight
     );
 
+    stepScroll(timestamp);
 
     for (const platform of platforms) {
         platform.getMovement(deltaTime);

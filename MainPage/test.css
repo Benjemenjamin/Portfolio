@@ -121,11 +121,35 @@ body {
     z-index: 1;
     display: flex;
     align-items: flex-end;
-    gap: 800px;
+    gap: 0;
     width: max-content;
     height: 100vh;
-    padding: 0 10vw var(--ground) 6vw;
+    padding: 0 max(10vw, calc(50vw - 210px)) var(--ground) 6vw;
 }
+
+
+/* Abstand vor jeder Sektion (außer der ersten), Standard 400px */
+.world>section+section {
+    margin-left: var(--before, 400px);
+}
+
+/* Ausnahmen pro Sektion */
+#university-projects {
+    --before: 900px;
+}
+
+#personal-projects {
+    --before: 300px;
+}
+
+#about {
+    --before: 600px;
+}
+
+#contact {
+    --before: 250px;
+}
+
 
 /* START */
 .start {
@@ -159,6 +183,19 @@ body {
     border: 1px solid var(--border);
     border-bottom: 0;
     border-radius: 12px 12px 0 0;
+}
+
+.TutorialPlatform::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: -8px;
+    right: -8px;
+    height: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    z-index: 1;
 }
 
 .tutorial-task {

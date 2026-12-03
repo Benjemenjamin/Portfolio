@@ -197,9 +197,10 @@
 
             links.forEach((a, i) => a.addEventListener("click", e => {
                 e.preventDefault();
-                dispatchEvent(new Event("wheel")); // game.js: Kamera nicht zum Spieler zurückziehen
                 const r = targets[i].getBoundingClientRect();
-                scrollTo({ left: scrollX + r.left + r.width / 2 - innerWidth / 2, behavior: "smooth" });
+                const x = scrollX + r.left + r.width / 2 - innerWidth / 2;
+                const duration = Math.min(2600, Math.max(900, Math.abs(x - scrollX) * 0.7));
+                window.glideTo(x, duration);
             }));
 
         })();
