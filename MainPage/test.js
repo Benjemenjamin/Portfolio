@@ -10,22 +10,15 @@ const ctx = canvas.getContext("2d");
 // PARALLAX-STADT
 const sky = document.querySelector(".sky");
 const parallaxLayers = document.querySelectorAll(".parallax-layer");
+const layerRatios = [...parallaxLayers].map(
+    (layer) => parseFloat(getComputedStyle(layer).getPropertyValue("--ratio"))
+);
 
 function updateParallax() {
     const scrollX = window.scrollX;
 
-    // Ebenen über die gesamte Weltbreite erstrecken
-    const worldWidth = document.documentElement.scrollWidth;
-
-    parallaxLayers.forEach(layer => {
-        layer.style.width = `${worldWidth}px`;
-
-        const ratio = parseFloat(
-            getComputedStyle(layer).getPropertyValue("--ratio")
-        );
-
-        layer.style.transform =
-            `translate3d(${-scrollX / ratio}px, 0, 0)`;
+    parallaxLayers.forEach((layer, i) => {
+        layer.style.setProperty("--px", `${-scrollX / layerRatios[i]}px`);
     });
 
     // Farbwechsel zwischen University und Personal
@@ -105,61 +98,79 @@ document.addEventListener("keyup", (event) => {
 
 
 const platforms = [];
-// const player = new Player(300, 200, keys, platforms);
+let player = null;
+let gameActive = false;
 
 const tutorialPlatform = document.querySelector(".TutorialPlatform");
-const bounds = tutorialPlatform.getBoundingClientRect();
-
-const spawnX = bounds.left + window.scrollX + bounds.width / 2 - 15;
-const spawnY = bounds.top + window.scrollY - 40;
-
+const gameToggle = document.getElementById("gameToggle");
 const navigation = performance.getEntriesByType("navigation")[0];
 const isReload = navigation.type === "reload";
-
-let playerX = spawnX;
-let playerY = spawnY;
-
-if (!isReload) {
-    const savedX = sessionStorage.getItem("playerX");
-    const savedY = sessionStorage.getItem("playerY");
-
-    if (savedX !== null && savedY !== null) {
-        playerX = Number(savedX);
-        playerY = Number(savedY);
-    }
-}
-else {
+if (isReload) {
     sessionStorage.removeItem("playerX");
     sessionStorage.removeItem("playerY");
 }
 
-const player = new Player(
-    playerX,
-    playerY,
-    keys,
-    platforms
-);
+function syncGameUi() {
+    document.body.classList.toggle("game-on", gameActive);
+    if (gameToggle) {
+        gameToggle.textContent = gameActive ? "Game mode: on" : "Game mode: off";
+        gameToggle.setAttribute("aria-pressed", String(gameActive));
+    }
+}
 
-window.scrollTo({
-    left: Math.max(0, Math.min(
-        player.x + player.width / 2 - window.innerWidth / 2,
-        document.documentElement.scrollWidth - window.innerWidth
-    )),
-    top: Math.max(0, Math.min(
-        player.y + player.height / 2 - window.innerHeight / 2,
-        document.documentElement.scrollHeight - window.innerHeight
-    )),
-    behavior: "instant"
-});
+function activateGame(resume = false) {
+    if (gameActive) return;
+    gameActive = true;
+    sessionStorage.setItem("gameMode", "on");
+    syncGameUi();                       // zeigt das Tutorial, erst danach lässt sich der Spawn berechnen
 
-document.querySelectorAll(".project-card, .ladder-block, .TutorialPlatform, .elevator, .ground").forEach((element) => {
-    platforms.push(new Platform(element));
-});
-platforms.forEach((platform) => {
-    console.log(platform.getBounds());
-});
+    const b = tutorialPlatform.getBoundingClientRect();
+    let x = b.left + window.scrollX + b.width / 2 - 15;
+    let y = b.top + window.scrollY - 40;
+
+    if (resume) {                       // Rückkehr von einer Projektseite
+        const sx = sessionStorage.getItem("playerX");
+        const sy = sessionStorage.getItem("playerY");
+        if (sx !== null && sy !== null) { x = Number(sx); y = Number(sy); }
+    }
+
+    platforms.length = 0;
+    document.querySelectorAll(".project-card, .ladder-block, .TutorialPlatform, .elevator, .ground")
+        .forEach((el) => platforms.push(new Platform(el)));
+    player = new Player(x, y, keys, platforms);
+
+    const left = Math.max(0, Math.min(x - window.innerWidth / 2, maxScrollX()));
+    if (resume) {
+        window.scrollTo({ left, behavior: "instant" });
+        currentScrollX = targetScrollX = left;
+    } else {
+        easeTo(left, 0.08);             // weich zur Spielfigur
+    }
+}
+
+function deactivateGame() {
+    if (!gameActive) return;
+    gameActive = false;
+    player = null;
+    platforms.length = 0;
+    sessionStorage.removeItem("gameMode");
+    sessionStorage.removeItem("playerX");
+    sessionStorage.removeItem("playerY");
+    for (const k in keys) keys[k] = false;
+    document.querySelectorAll(".player-hover, .project-card.near, .tutorial-door.near")
+        .forEach((el) => el.classList.remove("player-hover", "near"));
+    document.querySelectorAll(".project-entry img").forEach((img) => { img.src = "Images/TürZu.png"; });
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    syncGameUi();
+}
+
+document.getElementById("startGame")?.addEventListener("click", () => activateGame());
+gameToggle?.addEventListener("click", () => (gameActive ? deactivateGame() : activateGame()));
+
+
 
 document.addEventListener("keydown", (event) => {
+    if (!gameActive) return;
     keys[event.key.toLowerCase()] = true;
     if (!event.repeat && ["a", "d", "s", " ", "arrowleft", "arrowright"].includes(event.key.toLowerCase())) {
         manualScrollUntil = 0;
@@ -335,9 +346,7 @@ function checkDoorCollision() {
 
     for (const door of doors) {
 
-        door.addEventListener("click", () => {
-            openDoor(door);
-        });
+
 
         const bounds = door.getBoundingClientRect();
 
@@ -374,6 +383,7 @@ function checkDoorCollision() {
     }
     for (const door of doors) {
         door.closest(".project-card")?.classList.toggle("near", door === currentDoor);
+        if (door.dataset.tutorial === "true") door.classList.toggle("near", door === currentDoor);
     }
 }
 
@@ -383,22 +393,50 @@ window.addEventListener("pageshow", () => {
     openedDoor = false;
 });
 function openDoor(door) {
-    // if (!byDoor) return;
     if (!door) return;
-
 
     if (door.dataset.tutorial === "true") {
         completeTutorialTask("doorCheck");
+        door.classList.add("used");
+        return;
     }
-    else if (!openedDoor) {
+
+    if (!openedDoor) {
         openedDoor = true;
-        sessionStorage.setItem("playerX", player.x);
-        sessionStorage.setItem("playerY", player.y);
+        if (player) {
+            sessionStorage.setItem("playerX", player.x);
+            sessionStorage.setItem("playerY", player.y);
+        }
         window.location.href = door.dataset.link;
     }
 }
 
+// Klick auf Tür oder (im Normalmodus) auf das ganze Gebäude öffnet das Projekt
+document.querySelectorAll(".project-entry").forEach((door) => {
+    door.addEventListener("click", (e) => { e.stopPropagation(); openDoor(door); });
+});
 
+const world = document.querySelector(".world");
+const setDoor = (door, open) => {
+    const img = door.querySelector("img");
+    const src = open ? "Images/TürOffen.png" : "Images/TürZu.png";
+    if (img.getAttribute("src") !== src) img.src = src;
+};
+
+world.addEventListener("click", (e) => {
+    if (gameActive) return;
+    const door = e.target.closest(".project-card")?.querySelector(":scope > .project-entry");
+    if (door) openDoor(door);
+});
+
+world.addEventListener("mouseover", (e) => {            // Normalmodus: Tür öffnet sich beim Überfahren des Hauses
+    if (gameActive) return;
+    const card = e.target.closest(".project-card");
+    document.querySelectorAll(".project-entry").forEach((d) => setDoor(d, !!card && d.parentElement === card));
+});
+world.addEventListener("mouseleave", () => {
+    if (!gameActive) document.querySelectorAll(".project-entry").forEach((d) => setDoor(d, false));
+});
 
 
 let mouseX = 0;
@@ -471,53 +509,54 @@ function animate(timestamp) {
     );
 
     stepScroll(timestamp);
+    if (gameActive && player) {
+        for (const platform of platforms) {
+            platform.getMovement(deltaTime);
+            const elevator = platform.element;
+            const isActive = platform === player.activePlatform;
 
-    for (const platform of platforms) {
-        platform.getMovement(deltaTime);
-        const elevator = platform.element;
-        const isActive = platform === player.activePlatform;
+            if (elevator.classList.contains("elevator")) {
 
-        if (elevator.classList.contains("elevator")) {
+                if (!elevator.dataset.distanceCalculated) {
 
-            if (!elevator.dataset.distanceCalculated) {
+                    const previous = elevator.previousElementSibling;
+                    const next = elevator.nextElementSibling;
 
-                const previous = elevator.previousElementSibling;
-                const next = elevator.nextElementSibling;
+                    let targetCard = null;
 
-                let targetCard = null;
+                    if (previous?.classList.contains("project-card")) {
+                        targetCard = previous;
+                    } else if (next?.classList.contains("project-card")) {
+                        targetCard = next;
+                    }
 
-                if (previous?.classList.contains("project-card")) {
-                    targetCard = previous;
-                } else if (next?.classList.contains("project-card")) {
-                    targetCard = next;
+                    const cardTop = targetCard.getBoundingClientRect().top;
+                    const elevatorBottom = elevator.getBoundingClientRect().bottom;
+
+                    const distance = elevatorBottom - cardTop;
+
+                    elevator.style.setProperty("--elevator-distance", `${distance}`);
+
+                    elevator.dataset.distanceCalculated = "true";
                 }
 
-                const cardTop = targetCard.getBoundingClientRect().top;
-                const elevatorBottom = elevator.getBoundingClientRect().bottom;
+                elevator.classList.toggle("player-hover", isActive);
 
-                const distance = elevatorBottom - cardTop;
+            } else {
 
-                elevator.style.setProperty("--elevator-distance", `${distance}`);
+                elevator.classList.toggle("player-hover", isActive);
 
-                elevator.dataset.distanceCalculated = "true";
             }
-
-            elevator.classList.toggle("player-hover", isActive);
-
-        } else {
-
-            elevator.classList.toggle("player-hover", isActive);
-
         }
+        player.update(deltaTime);
+        player.draw(ctx);
+        checkPlayerVisibility();
+        checkDoorCollision()
     }
-    player.update(deltaTime);
-    player.draw(ctx);
-    checkPlayerVisibility();
-    checkDoorCollision()
-
 
     requestAnimationFrame(animate);
 }
-
+if (sessionStorage.getItem("gameMode") === "on") activateGame(true);
+syncGameUi();
 // Animation starten
 animate();

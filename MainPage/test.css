@@ -151,6 +151,80 @@ body {
 }
 
 
+
+/* SPIELMODUS: aus = Portfolio ohne Spielfigur und Tutorial */
+body:not(.game-on) .TutorialPlatform,
+body:not(.game-on) #gameCanvas {
+    display: none;
+}
+
+body.game-on .game-invite {
+    display: none;
+}
+
+body:not(.game-on) .start .intro {
+    margin-bottom: 40px;
+}
+
+.game-invite {
+    position: relative;
+    padding: 18px 20px 20px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 0 24px rgba(85, 214, 194, 0.15);
+}
+
+.game-invite h3 {
+    margin: 0 0 8px;
+    color: var(--accent);
+}
+
+.game-invite p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.game-invite button {
+    padding: 10px 18px;
+    background: var(--accent);
+    color: var(--bg);
+    border: 0;
+    border-radius: 999px;
+    font: bold 15px Arial, sans-serif;
+    cursor: pointer;
+}
+
+.hud-toggle {
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.hud-toggle[aria-pressed="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+body:not(.game-on) .project-card {
+    cursor: pointer;
+}
+
+/* Normalmodus: Gebäude sind klickbar */
+.tutorial-door.used {
+    opacity: 0.4;
+    cursor: default;
+}
+
+
+
+
 /* START */
 .start {
     align-self: stretch;
@@ -217,18 +291,25 @@ body {
     background: var(--text);
 }
 
+.check-box {
+    flex: none;
+}
+
 .check-box.completed {
     background: #4caf50;
     position: relative;
 }
 
 .check-box.completed::after {
-    content: "✓";
+    content: "";
     position: absolute;
-    left: 3px;
-    top: -2px;
-    color: #fff;
-    font-size: 18px;
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
 }
 
 /* TÜREN */
@@ -258,6 +339,31 @@ body {
     margin-left: -40px;
     width: 60px;
 }
+
+
+.tutorial-door::after {
+    content: "E";
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    background: var(--surface-2);
+    border: 2px solid var(--accent);
+    border-radius: 5px;
+    color: var(--accent);
+    font: bold 13px/18px Arial, sans-serif;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.tutorial-door.near::after {
+    opacity: 1;
+}
+
+
 
 /* Vordach über der Tür */
 .project-card .project-entry::before {
@@ -603,13 +709,15 @@ html::-webkit-scrollbar {
 .parallax-layer {
     position: fixed;
     left: 0;
+    right: 0;
+    /* statt per Skript gesetzter Breite */
     bottom: var(--ground, 90px);
     z-index: 1;
     pointer-events: none;
     background-repeat: repeat-x;
     background-position: 0 100%;
     background-size: auto 100%;
-    will-change: transform;
+    /* will-change entfällt */
 }
 
 .parallax-layer.far {
@@ -625,7 +733,7 @@ html::-webkit-scrollbar {
         100% 100%;
 
     background-position:
-        0 calc(100% - 220px),
+        var(--px, 0px) calc(100% - 220px),
         0 0;
 
     background-repeat:
@@ -646,7 +754,7 @@ html::-webkit-scrollbar {
         100% 100%;
 
     background-position:
-        0 calc(100% - 120px),
+        var(--px, 0px) calc(100% - 120px),
         0 0;
 
     background-repeat:
@@ -666,7 +774,7 @@ html::-webkit-scrollbar {
         100% 100%;
 
     background-position:
-        0 250%,
+        var(--px, 0px) 250%,
         0 0;
 
     background-repeat:
