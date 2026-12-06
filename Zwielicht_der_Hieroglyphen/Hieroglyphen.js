@@ -1,36 +1,222 @@
-const helperPlatforms = document.querySelectorAll(".helper-platform");
-const infoPlatforms = document.querySelectorAll(".info-platform");
-function positionHelperPlatforms() {
-    helperPlatforms.forEach((helper, index) => {
-        const info = infoPlatforms[index];
+import { initGameMode } from "../CommonClasses/gameMode.js";
 
-        if (!info) return;
+/* =========================================================
+   Mini-Zwielicht: Merkspiel nach den Regeln des Brettspiels.
+   Ein Feld zeigt seine drei Buchstaben nur, solange eine Figur darauf steht
+   (Spieler oder gesetzter Stein). Gewonnen ist, wenn die besetzten Felder
+   eines der drei gezogenen Wörter ergeben.
+   ========================================================= */
 
-        const infoRect = info.getBoundingClientRect();
-        const areaRect = helper.offsetParent.getBoundingClientRect();
+const WORDS = ["SARG", "OSIRIS", "AMUN", "KORN", "ANKH", "GIZA", "FELS", "EISEN", "SAND", "ACKER", "HORUS", "SETH"];
+const MAX_PIECES = 4;   // jedes Wort lässt sich mit genau vier Feldern bilden
+const REACH_X = 25;     // Aktivierungsbereich um ein Feld (Pixel seitlich), damit es sich dreht, bevor der Spieler davorsteht
+const REACH_Y = 25;     // und nach oben/unten
 
-        // Unterkante der Info-Box relativ zum Positionierungselement
-        const middle = infoRect.top + infoRect.height / 2 - areaRect.top;
-        helper.style.top = `${middle - helper.offsetHeight / 2}px`;
+const shuffle = (list) => {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+};
 
-        // Horizontaler Abstand zur Info-Box
-        const gap = 39;
-
-        if (index % 2 === 0) {
-            // Zweite, vierte, sechste ... Plattform: rechts
-            const left =
-                infoRect.right - areaRect.left + gap;
-
-            helper.style.left = `${left}px`;
-        } else {
-
-            // Erste, dritte, fünfte ... Plattform: links
-            const left =
-                infoRect.left - areaRect.left
-                - helper.offsetWidth - gap;
-            helper.style.left = `${left}px`;
-        }
+function initZwielicht({ getPlayer, isActive }) {
+    const fields = [...document.querySelectorAll(".field")].map((el) => {
+        const letters = [...el.dataset.letters];   // Spread, damit "ß" ein einzelnes Zeichen bleibt
+        el.innerHTML =
+            `<div class="field-inner">` +
+            `<div class="field-face field-front">${el.dataset.glyph ?? ""}</div>` +
+            `<div class="field-face field-back">${letters.map((l) => `<span>${l}</span>`).join("")}</div>` +
+            `</div>`;
+        return { el, letters, piece: false, standing: false };
     });
+
+    const hud = document.querySelector(".zw-hud");
+    const wordList = hud.querySelector(".zw-words");
+    const pieceBar = hud.querySelector(".zw-pieces");
+    const toast = document.querySelector(".zw-toast");
+
+    let targets = [];
+    let won = false;
+    let hudKey = "";
+
+    function newRound() {
+        targets = shuffle(WORDS).slice(0, 3);
+        won = false;
+        fields.forEach((f) => { f.piece = false; });
+        document.body.classList.remove("zw-won");
+        toast.hidden = true;
+        hudKey = "";
+    }
+
+    toast.querySelector("button").addEventListener("click", newRound);
+
+    function renderHud() {
+        const open = new Set(fields.filter((f) => f.standing || f.piece).flatMap((f) => f.letters));
+        const placed = fields.filter((f) => f.piece).length;
+        const key = [...open].sort().join("") + "|" + placed + "|" + targets.join();
+        if (key === hudKey) return;
+        hudKey = key;
+
+        wordList.innerHTML = targets
+            .map((w) => `<li>${[...w].map((c) => `<span class="ch${open.has(c) ? " lit" : ""}">${c}</span>`).join("")}</li>`)
+            .join("");
+        pieceBar.innerHTML = Array.from({ length: MAX_PIECES }, (_, i) => `<i class="${i < placed ? "used" : ""}"></i>`).join("");
+    }
+
+    function checkWin() {
+        if (won) return;
+        const have = new Set(fields.filter((f) => f.piece).flatMap((f) => f.letters));
+        // Buchstaben dürfen in einem Wort mehrfach vorkommen (OSIRIS, EISEN)
+        const hit = targets.find((w) => [...w].every((c) => have.has(c)));
+        if (!hit) return;
+
+        won = true;
+        document.body.classList.add("zw-won");
+        toast.querySelector("strong").textContent = hit;
+        toast.hidden = false;
+    }
+
+    // Jeden Frame im Spielmodus
+    function update() {
+        const player = isActive() ? getPlayer() : null;
+
+        if (!player) {   // Spielmodus aus: alles zurücksetzen
+            if (fields.some((f) => f.piece || f.standing)) {
+                fields.forEach((f) => {
+                    f.piece = false;
+                    f.standing = false;
+                    f.el.classList.remove("open", "has-piece", "near");
+                });
+            }
+            return;
+        }
+
+        // Aktives Feld: Der Spieler liegt im Aktivierungsbereich (etwas größer als das Feld),
+        // bei mehreren zählt das Feld mit dem geringsten Abstand zur Spielermitte
+        const px = player.x - window.scrollX;
+        const py = player.y - window.scrollY;
+        const centerX = px + player.width / 2;
+        let standing = null;
+        let best = Infinity;
+        for (const f of fields) {
+            const r = f.el.getBoundingClientRect();
+            const inReach =
+                px + player.width > r.left - REACH_X && px < r.right + REACH_X &&
+                py + player.height > r.top - REACH_Y && py < r.bottom + REACH_Y;
+            const dist = Math.abs(centerX - (r.left + r.right) / 2);
+            if (inReach && dist < best) {
+                best = dist;
+                standing = f;
+            }
+        }
+
+        for (const f of fields) {
+            f.standing = f === standing;
+            f.el.classList.toggle("open", f.standing || f.piece);
+            f.el.classList.toggle("has-piece", f.piece);
+            f.el.classList.toggle("near", f.standing);
+        }
+
+        renderHud();
+        checkWin();
+    }
+
+    // Taste E: Stein setzen oder aufnehmen. true = E wurde verbraucht, die Tür öffnet sich dann nicht.
+    function interact() {
+        if (!isActive()) return false;
+        const f = fields.find((x) => x.standing);
+        if (!f) return false;
+
+        if (f.piece) {
+            f.piece = false;
+        } else if (fields.filter((x) => x.piece).length < MAX_PIECES) {
+            f.piece = true;
+        } else {
+            pieceBar.classList.add("shake");
+            setTimeout(() => pieceBar.classList.remove("shake"), 400);
+        }
+        return true;
+    }
+
+    newRound();
+    return { update, interact };
 }
 
-positionHelperPlatforms();
+/* =========================================================
+   Spielmodus (Schalter, Spielfigur, Kamera, Türen) aus CommonClasses/gameMode.js
+   ========================================================= */
+
+const game = initGameMode({
+    platforms: ".hero-platform, .info-platform, .screenshot-gallery, .bonus",
+    spawnOn: ".info-platform",
+    isBlocked: () => document.getElementById("lightbox").classList.contains("active"),
+    onInteract: () => zw.interact(),
+    onFrame: () => zw.update(),
+});
+
+const zw = initZwielicht({ getPlayer: game.getPlayer, isActive: game.isActive });
+
+/* =========================================================
+   Galerie und Lightbox
+   ========================================================= */
+
+document.querySelectorAll(".screenshot-category").forEach((category) => {
+    category.querySelector(".screenshot-summary").addEventListener("click", (event) => {
+        event.preventDefault();
+        category.classList.toggle("open");
+    });
+});
+
+const lightbox = document.getElementById("lightbox");
+const lightboxImage = document.getElementById("lightbox-image");
+const counter = document.getElementById("lightbox-counter");
+const categoryLabel = document.getElementById("lightbox-category");
+const screenshots = document.querySelectorAll(".screenshot-grid img");
+
+let currentImageIndex = 0;
+
+function showImage(index) {
+    currentImageIndex = index;
+    const img = screenshots[index];
+    lightboxImage.src = img.src;
+    lightboxImage.alt = img.alt;
+    categoryLabel.textContent = img.closest(".screenshot-category").querySelector(".screenshot-summary").textContent;
+    counter.textContent = `${index + 1} / ${screenshots.length}`;
+}
+
+function previousImage() {
+    showImage((currentImageIndex - 1 + screenshots.length) % screenshots.length);
+}
+
+function nextImage() {
+    showImage((currentImageIndex + 1) % screenshots.length);
+}
+
+function closeLightbox() {
+    lightbox.classList.remove("active");
+    lightboxImage.src = "";
+}
+
+screenshots.forEach((img, index) => {
+    img.addEventListener("click", () => {
+        lightbox.classList.add("active");
+        showImage(index);
+    });
+});
+
+document.querySelector(".lightbox-prev").addEventListener("click", previousImage);
+document.querySelector(".lightbox-next").addEventListener("click", nextImage);
+document.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
+
+lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) closeLightbox();
+});
+
+document.addEventListener("keydown", (event) => {
+    if (!lightbox.classList.contains("active")) return;
+    if (event.key === "Escape") closeLightbox();
+    if (event.key === "ArrowLeft") previousImage();
+    if (event.key === "ArrowRight") nextImage();
+});

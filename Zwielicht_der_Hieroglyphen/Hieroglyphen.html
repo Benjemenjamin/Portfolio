@@ -4,119 +4,130 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Electryca - Breaking Fear</title>
+    <title>Zwielicht der Hieroglyphen</title>
     <link rel="stylesheet" href="Hieroglyphen.css">
 </head>
 
-<body>
+<body id="top">
     <canvas id="gameCanvas"></canvas>
 
+    <!-- Immer sichtbar: Rückweg und Schalter funktionieren auch ohne Spiel -->
+    <header class="topbar">
+        <a class="back-link" href="../index.html">← Back to portfolio</a>
+        <button type="button" id="gameToggle" class="game-toggle" aria-pressed="false">Game mode: off</button>
+    </header>
+
     <main class="project-level">
-        <h1>Zwielicht der Hieroglyphen</h1>
+
         <section class="hero-platform">
-            <img src="..\Images\HSH_MainMenu.png" alt="Zwielicht der Hieroglyphen">
+            <img src="../Images/HSH_MainMenu.png" alt="Zwielicht der Hieroglyphen">
+            <h1>Zwielicht der Hieroglyphen</h1>
+            <!-- Spielmodus: Tür zurück zur Stadt -->
+
         </section>
 
-
         <section class="info-area">
-            <div class="info-platform">
-                <div class="project-entry" data-link="../index.html">
-                    <img src="..\Images\TürZu.png" alt="jpg icon">
+
+            <article class="info-platform">
+                <div class="project-entry" data-link="../index.html" title="Back to the city">
+                    <img src="../Images/TürZu.png" alt="">
                 </div>
+
                 <h2>About</h2>
-                <p>Beschreibung des Spiels ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                </p>
-            </div>
+                <p>A board game for two players. Each player draws three of twelve target words, for example
+                    SAND, HORUS or SETH. To build one, you occupy hieroglyph fields. Every field hides three
+                    letters, and you can only use them while one of your pieces stands on it. Once a field is
+                    left, it is turned face down again, so you have to remember where which letters are.
+                    Whoever completes one of their words first wins.</p>
+                <p><strong>Try it:</strong> switch on game mode (top right) to play a small version of the
+                    game on this page.</p>
+                <div class="field" data-letters="DMG" data-glyph="𓋹" style="--x: 30%"></div>
+                <div class="field" data-letters="AOC" data-glyph="𓆣" style="--x: 70%"></div>
+            </article>
 
-            <div class="helper-platform"></div>
-
-            <div class="info-platform">
+            <article class="info-platform">
                 <h2>My contribution</h2>
-                <p>Beschreibung deiner Arbeit ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                </p>
-                <div id="hiddenTextPosition2"></div>
-            </div>
+                <p>Description of your part in the project and the team of four ...</p>
+                <div class="field" data-letters="RPZ" data-glyph="𓅓" style="--x: 20%"></div>
+                <div class="field" data-letters="EYQ" data-glyph="𓃭" style="--x: 65%"></div>
+            </article>
 
-            <div class="helper-platform"></div>
+            <article class="info-platform">
+                <h2>Rules &amp; mechanics</h2>
+                <p>Description of the mechanics, the turn structure and the memory element ...</p>
+                <div class="field" data-letters="NXß" data-glyph="𓇳" style="--x: 25%"></div>
+                <div class="field" data-letters="TFB" data-glyph="𓈖" style="--x: 70%"></div>
+            </article>
 
-            <div class="info-platform">
-                <h2>Gameplay-Features</h2>
-                <p>Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                </p>
-            </div>
+            <article class="info-platform">
+                <h2>Production</h2>
+                <p>Large-format printer, 3D printer and jigsaw: how the board and the pieces were made ...</p>
+                <div class="field" data-letters="HLU" data-glyph="𓊹" style="--x: 15%"></div>
+                <div class="field" data-letters="IJV" data-glyph="𓆓" style="--x: 60%"></div>
+            </article>
 
-            <div class="helper-platform"></div>
-
-            <div class="info-platform">
-                <h2>Programs</h2>
-                <p>Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                    Beschreibung der Mechaniken ...
-                </p>
-            </div>
-
-            <div class="helper-platform"></div>
         </section>
 
         <section class="screenshot-gallery">
+            <div class="field" data-letters="SWK" data-glyph="𓂀" style="--x: 45%"></div>
+            <h2>Photos</h2>
+            <!-- Spielmodus: Tür "zurück nach oben" -->
+            <div class="project-entry" data-link="#top" title="Back to top">
+                <img src="../Images/TürZu.png" alt="">
+            </div>
 
-            <h2>Screenshots</h2>
-            <div class="screenshot-grid">
-                <img src="..\Images\HSH_MainMenu.png" alt="Screenshot 1">
-                <img src="..\Images\HSH_MainMenu.png" alt="Screenshot 2">
-                <img src="..\Images\HSH_MainMenu.png" alt="Screenshot 3">
+            <div class="screenshot-category">
+                <div class="screenshot-summary">The board</div>
+                <div class="screenshot-content">
+                    <div class="screenshot-inner">
+                        <div class="screenshot-grid">
+                            <img src="../Images/Zwielicht/Board1.png" alt="Game board" loading="lazy">
+                            <img src="../Images/Zwielicht/Board2.png" alt="Hieroglyph fields" loading="lazy">
+                            <img src="../Images/Zwielicht/Board3.png" alt="Pieces" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="screenshot-category">
+                <div class="screenshot-summary">Making of</div>
+                <div class="screenshot-content">
+                    <div class="screenshot-inner">
+                        <div class="screenshot-grid">
+                            <img src="../Images/Zwielicht/Making1.png" alt="Printing" loading="lazy">
+                            <img src="../Images/Zwielicht/Making2.png" alt="Cutting" loading="lazy">
+                            <img src="../Images/Zwielicht/Making3.png" alt="Assembly" loading="lazy">
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
+        <!-- Zusatz: im Spielmodus erst nach dem Sieg, im Normalmodus immer sichtbar -->
+        <section class="bonus">
+            <h2>Bonus: behind the scenes</h2>
+            <p>Early sketches, rejected ideas, playtest notes ...</p>
+        </section>
+
     </main>
+
+    <aside class="zw-hud">
+        <h3>Form one of these words</h3>
+        <ul class="zw-words"></ul>
+        <div class="zw-pieces"></div>
+        <p>Stand on a field to see its letters. <kbd>E</kbd> places or removes a piece.</p>
+    </aside>
+    <div class="zw-toast" hidden><strong></strong> built! <button type="button">New words</button></div>
+
+    <div id="lightbox" class="lightbox">
+        <button class="lightbox-close" aria-label="Close">&times;</button>
+        <div id="lightbox-category"></div>
+        <button class="lightbox-prev" aria-label="Previous image">&#10094;</button>
+        <img id="lightbox-image" src="" alt="">
+        <button class="lightbox-next" aria-label="Next image">&#10095;</button>
+        <div id="lightbox-counter"></div>
+    </div>
+
     <script type="module" src="Hieroglyphen.js"></script>
 </body>
 
