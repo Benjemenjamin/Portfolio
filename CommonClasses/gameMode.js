@@ -71,11 +71,13 @@ export function initGameMode(o) {
         active = true;
         sessionStorage.setItem("gameMode", "on");
         syncUi();                                   // Spielelemente sichtbar machen, dann messen
+        o.onBeforeActivate?.();
         platforms.length = 0;
         document.querySelectorAll(o.platforms).forEach((el) => platforms.push(new Platform(el)));
         const s = spawnPoint();
         player = new Player(s.x, s.y, keys, platforms);
         centerCamera();
+        o.onActivate?.(player);
     }
 
     function deactivate() {
@@ -90,6 +92,14 @@ export function initGameMode(o) {
         doors.forEach((d) => { const i = d.querySelector("img"); if (i) i.src = doorClosed; });
         ctx.clearRect(0, 0, innerWidth, innerHeight);
         syncUi();
+        o.onDeactivate?.();
+    }
+
+    function refreshPlatforms() {                // z. B. nach einer Größenänderung
+        if (!active) return;
+        platforms.length = 0;
+        document.querySelectorAll(o.platforms).forEach((el) => platforms.push(new Platform(el)));
+        player.platforms = platforms;
     }
 
     toggle?.addEventListener("click", () => (active ? deactivate() : activate()));
@@ -247,8 +257,7 @@ export function initGameMode(o) {
             player.draw(ctx);
             updateCamera();
             updateDoors();
-            o.onFrame?.();
-            console.log(cameraState);
+            o.onFrame?.(dt, ctx);
 
         }
         requestAnimationFrame(frame);
@@ -258,5 +267,5 @@ export function initGameMode(o) {
     syncUi();
     if (sessionStorage.getItem("gameMode") === "on") activate();
 
-    return { getPlayer: () => player, isActive: () => active, activate, deactivate };
+    return { getPlayer: () => player, isActive: () => active, activate, deactivate, refreshPlatforms };
 }

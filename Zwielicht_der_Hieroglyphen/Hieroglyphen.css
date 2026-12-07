@@ -69,9 +69,9 @@ body {
 
 /* ===== Seitenlayout ===== */
 .project-level {
-    max-width: 1100px;
+    /* max-width: 1100px; */
     margin: 0 auto;
-    padding: 24px 24px 80px;
+    padding: 14px 260px 80px;
 }
 
 .hero-platform {
@@ -101,25 +101,55 @@ body {
     text-shadow: 2px 2px 8px #000;
 }
 
-/* Normalmodus: eine ruhige Spalte */
+/* Info-Boxen und Helferplattformen: gleiches Layout wie auf der Electryca-Seite */
 .info-area {
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    padding: 40px 0;
+    padding: 100px 0;
+    position: relative;
 }
 
 .info-platform {
     position: relative;
-    width: 100%;
-    max-width: 760px;
+    width: 45%;
     min-height: 150px;
-    margin: 0 auto;
-    padding: 24px;
+    padding: 15px;
     background: var(--plate);
     border: 2px solid var(--border);
     border-radius: 10px;
     box-shadow: 0 8px 0 #101318;
+    z-index: 3;
+}
+
+.info-platform:nth-child(1),
+.info-platform:nth-child(5),
+.info-platform:nth-child(6) {
+    align-self: flex-start;
+    margin-top: -20px;
+}
+
+.info-platform:nth-child(2),
+.info-platform:nth-child(3),
+.info-platform:nth-child(7) {
+    align-self: flex-end;
+    width: 45%;
+    margin-top: -20px;
+}
+
+.helper-platform {
+    /* wird per Skript neben die Info-Boxen gesetzt (nur im Spielmodus) */
+    position: absolute;
+    width: 180px;
+    height: 18px;
+    background: var(--plate);
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    box-shadow: 0 5px 0 #101318;
+    z-index: 3;
+}
+
+body:not(.game-on) .helper-platform {
+    display: none;
 }
 
 .info-platform h2 {
@@ -138,30 +168,10 @@ body {
     margin-bottom: 0;
 }
 
-/* Spielmodus: versetzte Plattformen mit seitlicher Überlappung, damit man mit S hinabfallen kann */
-body.game-on .info-area {
-    gap: 120px;
-    padding: 110px 0;
-}
-
-body.game-on .info-platform {
-    width: 58%;
-    max-width: none;
-    margin: 0;
-}
-
-body.game-on .info-platform:nth-child(odd) {
-    align-self: flex-start;
-}
-
-body.game-on .info-platform:nth-child(even) {
-    align-self: flex-end;
-}
-
 .bonus {
     position: relative;
     margin-top: 40px;
-    padding: 24px;
+    padding: 15px;
     background: var(--plate);
     border: 2px solid var(--border);
     border-radius: 10px;
@@ -595,9 +605,8 @@ body.game-on.zw-won .bonus {
         padding: 16px 16px 60px;
     }
 
-    .info-platform,
-    body.game-on .info-platform {
-        width: 100%;
+    .info-platform:nth-child(n) {
+        width: 85%;
     }
 
     .screenshot-grid {

@@ -563,3 +563,90 @@ body.lights-on .screenshot-gallery {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+   SPIELMODUS-ERGÄNZUNGEN: ans ENDE von electryca.css kopieren.
+   Normalmodus = Seite beleuchtet (lights-on), ruhige Spalte, ohne Spielobjekte.
+   Spielmodus (body.game-on) = dein bisheriges Layout mit Zickzack und Helferplattformen.
+   ========================================================= */
+
+:root {
+    --border: #465364;
+    /* wurde in der Galerie benutzt, war aber nie definiert */
+    --accent: #8fc8ff;
+}
+
+body {
+    padding-top: 56px;
+    /* Platz für die Leiste */
+}
+
+/* LEISTE */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10002;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(21, 24, 30, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid #465364;
+}
+
+.back-link {
+    color: #d5dbe3;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: #8fc8ff;
+}
+
+.game-toggle {
+    padding: 6px 14px;
+    background: transparent;
+    color: #d5dbe3;
+    border: 1px solid #5c6d86;
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.game-toggle[aria-pressed="true"] {
+    color: #8fc8ff;
+    border-color: #8fc8ff;
+}
+
+.lightbox {
+    z-index: 10003;
+    /* über der Leiste */
+}
+
+/* Die Tür öffnet das Skript (gameMode.js), nicht mehr das CSS */
+.project-entry:hover img {
+    content: normal;
+}
+
+/* NORMALMODUS */
+body:not(.game-on) .helper-platform,
+body:not(.game-on) .project-entry,
+body:not(.game-on) .game-only {
+    display: none;
+}
+
+/* body:not(.game-on) .info-area {
+    gap: 28px;
+    padding: 40px 0;
+}
+
+body:not(.game-on) .info-platform:nth-child(n) {
+    align-self: auto;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+} */

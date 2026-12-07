@@ -148,12 +148,85 @@ function initZwielicht({ getPlayer, isActive }) {
    Spielmodus (Schalter, Spielfigur, Kamera, Türen) aus CommonClasses/gameMode.js
    ========================================================= */
 
+/* ---------- Helferplattformen (wie auf der Electryca-Seite, nur im Spielmodus) ---------- */
+
+const extraHelpers = [];
+let gameOn = false;
+
+function clearExtraHelpers() {
+    extraHelpers.forEach((el) => el.remove());
+    extraHelpers.length = 0;
+}
+
+function layoutHelpers() {
+    clearExtraHelpers();
+
+    const infoArea = document.querySelector(".info-area");
+    const infos = [...document.querySelectorAll(".info-platform")];
+    const helpers = [...document.querySelectorAll(".helper-platform")];
+    const GAP = 39;
+
+    // 1) Jede Helferplattform neben ihre Info-Box setzen
+    helpers.forEach((helper, index) => {
+        const info = infos[index];
+        if (!info) return;
+        const infoRect = info.getBoundingClientRect();
+        const areaRect = helper.offsetParent.getBoundingClientRect();
+        helper.style.top = `${infoRect.top + infoRect.height / 2 - areaRect.top - helper.offsetHeight / 2}px`;
+        helper.style.left = index % 2 === 0
+            ? `${infoRect.right - areaRect.left + GAP}px`
+            : `${infoRect.left - areaRect.left - helper.offsetWidth - GAP}px`;
+    });
+
+    // 2) Bei hohen Info-Boxen zusätzliche Stufen einfügen
+    const areaRect = infoArea.getBoundingClientRect();
+    infos.forEach((info, index) => {
+        const helper = info.nextElementSibling;
+        if (!helper?.classList.contains("helper-platform")) return;
+
+        const infoRect = info.getBoundingClientRect();
+        const top = infoRect.top - areaRect.top;
+        const left = index % 2 === 0
+            ? infoRect.right - areaRect.left + GAP
+            : infoRect.left - areaRect.left - helper.offsetWidth - GAP;
+
+        const steps = infoRect.height >= 420 ? [0.8, 0.5, 0.2] : infoRect.height > 300 ? [0.65, 0.3] : null;
+        if (!steps) return;
+
+        helper.style.left = `${left}px`;
+        helper.style.top = `${top + infoRect.height * steps[0]}px`;
+
+        for (const step of steps.slice(1)) {
+            const extra = document.createElement("div");
+            extra.classList.add("helper-platform");
+            extra.style.left = `${left}px`;
+            extra.style.top = `${top + infoRect.height * step}px`;
+            infoArea.appendChild(extra);
+            extraHelpers.push(extra);
+        }
+    });
+}
+
 const game = initGameMode({
-    platforms: ".hero-platform, .info-platform, .screenshot-gallery, .bonus",
+    platforms: ".hero-platform, .info-platform, .helper-platform, .screenshot-gallery, .bonus",
     spawnOn: ".info-platform",
     isBlocked: () => document.getElementById("lightbox").classList.contains("active"),
+    onBeforeActivate() {            // Spielelemente sind sichtbar, Helferplattformen lassen sich messen
+        gameOn = true;
+        layoutHelpers();
+    },
+    onDeactivate() {
+        gameOn = false;
+        clearExtraHelpers();
+    },
     onInteract: () => zw.interact(),
     onFrame: () => zw.update(),
+});
+
+addEventListener("resize", () => {
+    if (!gameOn) return;
+    layoutHelpers();
+    game.refreshPlatforms();
 });
 
 const zw = initZwielicht({ getPlayer: game.getPlayer, isActive: game.isActive });
