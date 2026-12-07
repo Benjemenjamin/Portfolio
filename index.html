@@ -4,302 +4,215 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Portfolio</title>
-    <link rel="stylesheet" href="MainPage\style.css">
+    <title>Portfolio – Benjamin Kiechle</title>
+    <link rel="stylesheet" href="MainPage/test.css">
 </head>
 
 <body>
 
-    <header>
+    <header class="hud">
         <nav>
-            <a href="#home">Home</a>
-            <a href="#projects">Projects</a>
+            <a href="#home">Start</a>
+            <a href="#university-projects">University</a>
+            <a href="#personal-projects">Personal</a>
             <a href="#about">About Me</a>
             <a href="#contact">Contact</a>
+            <button type="button" id="gameToggle" class="hud-toggle" aria-pressed="false">Game mode: off</button>
         </nav>
+        <div class="track"><span></span></div>
     </header>
 
 
-    <main>
-
-        <section id="home">
-
-            <div class="home-content">
-
-                <h1>Benjamin Kiechle</h1>
-
-                <h2>Game Developer</h2>
-
-                <p>
-                    Introduction
-                </p>
+    <!-- PARALLAX BACKGROUND -->
+    <div class="sky">
+        <div class="parallax-layer far"></div>
+        <div class="parallax-layer mid"></div>
+        <div class="parallax-layer near"></div>
+    </div>
 
 
+    <div class="ground"></div>
 
+    <main class="world">
 
+        <section id="home" class="start">
+            <h1>Benjamin Kiechle</h1>
+            <h2>Game Developer</h2>
+            <p class="intro">Introduction</p>
 
-                <div class="TutorialPlatform">
-                    <div class="project-entry tutorial-door" data-tutorial="true">
-                        <img src="Images/TürZu.png">
-                    </div>
-
-                    <div class="tutorial-task">
-                        <p>Use A and D to move</p>
-                        <div class="check-box" id="moveCheck"></div>
-                    </div>
-
-                    <div class="tutorial-task">
-                        <p>Press Space to jump</p>
-                        <div class="check-box" id="jumpCheck"></div>
-                    </div>
-
-                    <div class="tutorial-task">
-                        <p>Press E to go through doors</p>
-                        <div class="check-box" id="doorCheck"></div>
-                    </div>
-
-                    <div class="tutorial-task">
-                        <p>Press S to go down</p>
-                        <div class="check-box" id="downCheck"></div>
-                    </div>
-                </div>
-
+            <div class="game-invite">
+                <h3>This portfolio is also a game</h3>
+                <p>You can just scroll and click on the buildings. Or switch on game mode to control a small character
+                    through the city: walk, jump, and open doors.</p>
+                <button type="button" id="startGame">▶ Start game mode</button>
             </div>
 
+            <div class="TutorialPlatform">
+                <div class="project-entry tutorial-door" data-tutorial="true">
+                    <img src="Images/TürZu.png" alt="">
+                </div>
+                <div class="tutorial-task">
+                    <p>Use A and D to move</p>
+                    <div class="check-box" id="moveCheck"></div>
+                </div>
+                <div class="tutorial-task">
+                    <p>Press Space to jump</p>
+                    <div class="check-box" id="jumpCheck"></div>
+                </div>
+                <div class="tutorial-task">
+                    <p>Press E to go through doors</p>
+                    <div class="check-box" id="doorCheck"></div>
+                </div>
+                <div class="tutorial-task">
+                    <p>Press S to go down</p>
+                    <div class="check-box" id="downCheck"></div>
+                </div>
+            </div>
         </section>
 
-        <section id="projects">
+        <!-- Jeder Turm: untere Etage = Elternelement, obere Etage = verschachtelt (Stufenhochhaus).
+             Der Aufzug steht direkt hinter dem Turm und fährt bis zur Terrasse. -->
+        <section id="university-projects" class="district">
+            <div class="district-sign">University</div>
 
-            <h2>Projects</h2>
+            <article class="project-card" id="electryca">
 
+                <h4>Electryca - Breaking Fear</h4>
+                <img class="shot" src="Images/MainMenu.png" alt="">
+                <p class="tagline">First-person horror in an abandoned factory, hunted by a deadly robot.</p>
+                <ul class="tags">
+                    <li>Unreal Engine</li>
+                    <li>Horror</li>
+                </ul>
+                <div class="project-entry" data-link="ElectrycaPage/Electryca.html"><img src="Images/TürZu.png"
+                        alt="Enter Electryca"></div>
 
-            <section id="university-projects">
-
-                <h3>University Projects</h3>
-
-                <!-- <div class="elevator"></div> -->
-
-                <div class="project-grid">
-
-                    <!-- Project cards go here -->
-                    <article class="project-card">
-
-                        <img src="Images/MainMenu.png">
-
-                        <div class="project-content">
-
-                            <div class="project-info">
-                                <h4>Electryca - Breaking Fear</h4>
-
-                                <p>
-                                    A first-person horror game, where the objective is to uncover the truth in an old
-                                    abandoned factory, while hiding from a deadly robot.
-                                </p>
-
-                                <p>
-                                    Game Engine used: Unreal Engine
-                                </p>
-                            </div>
-
-
-
-                        </div>
-                        <div class="project-entry" data-link="ElectrycaPage\Electryca.html">
-                            <img src="Images\TürZu.png" alt="jpg icon">
-                        </div>
-                    </article>
-
-                    <!-- <div class="ladder">
-                        <div class="ladder-block"></div>
-                        <div class="ladder-block"></div>
-                        <div class="ladder-block"></div>
-                        <div class="ladder-block"></div>
-
-                    </div> -->
-                    <div class="elevator"></div>
-
-                    <article class="project-card">
-
-                        <img src="Images\HSH_MainMenu.png">
-
-                        <div class="project-content">
-                            <div class="project-info">
-                                <h4>Home Sweet Home</h4>
-
-                                <p>
-                                    A first person cozy game, or is it? The player has to make a choice: Stay, or
-                                    confront
-                                    the truth.
-                                </p>
-
-                                <p>
-                                    Game Engine used: Godot Engine
-                                </p>
-                            </div>
-                            <!-- <a href="HomeSweetHome\HomeSweetHome.html">View Project</a> -->
+                <article class="project-card upper" id="home-sweet-home">
+                    <h4>Home Sweet Home</h4>
+                    <img class="shot" src="Images/HSH_MainMenu.png" alt="">
+                    <p class="tagline">A cozy game, or is it? Stay, or confront the truth.</p>
+                    <ul class="tags">
+                        <li>Godot</li>
+                        <li>First-person</li>
+                    </ul>
+                    <div class="project-entry" data-link="HomeSweetHome/HomeSweetHome.html"><img src="Images/TürZu.png"
+                            alt="Enter Home Sweet Home"></div>
+                    <div class="tower-top" aria-hidden="true"></div>
+                </article>
+            </article>
+            <div class="elevator"></div>
+            <div class="elevator-shaft"></div>
 
 
-                        </div>
-                        <div class="project-entry" data-link="HomeSweetHome\HomeSweetHome.html">
-                            <img src="Images\TürZu.png" alt="jpg icon">
-                        </div>
-                    </article>
 
+            <article class="project-card" id="rick-n-roll">
+                <h4>Rick´n Roll</h4>
+                <img class="shot" src="Images/HSH_MainMenu.png" alt="">
+                <p class="tagline">Web rhythm game: hit poses to "Never Gonna Give You Up".</p>
+                <ul class="tags">
+                    <li>MediaPipe</li>
+                    <li>JavaScript</li>
+                </ul>
+                <div class="project-entry" data-link="RicknRoll/RicknRoll.html"><img src="Images/TürZu.png"
+                        alt="Enter Rick´n Roll"></div>
 
-                    <article class="project-card">
+                <article class="project-card upper" id="zwielicht">
+                    <h4>Zwielicht der Hieroglyphen</h4>
+                    <img class="shot" src="Images/HSH_MainMenu.png" alt="">
+                    <p class="tagline">Board game: build a given word by occupying the right letters.</p>
+                    <ul class="tags">
+                        <li>3D printing</li>
+                        <li>Board game</li>
+                    </ul>
+                    <div class="project-entry" data-link="Zwielicht_der_Hieroglyphen/Hieroglyphen.html"><img
+                            src="Images/TürZu.png" alt="Enter Zwielicht der Hieroglyphen"></div>
+                    <div class="tower-top" aria-hidden="true"></div>
+                </article>
+            </article>
+            <div class="elevator"></div>
+            <div class="elevator-shaft"></div>
 
-                        <img src="Images\HSH_MainMenu.png">
-
-                        <div class="project-content">
-                            <div class="project-info">
-                                <h4>Rick´n Roll</h4>
-
-                                <p>
-                                    A web based rhythm game, challanging the player to hit a multitude of poses to the
-                                    song
-                                    "Never Gonna Give You Up" by Rick Astley.
-                                </p>
-
-                                <p>
-                                    Technologies used: MediaPipe API, HTML, CSS, JavaScript
-                                </p>
-                            </div>
-
-
-                        </div>
-                        <div class="project-entry" data-link="RicknRoll\RicknRoll.html">
-                            <img src="Images\TürZu.png" alt="jpg icon">
-                        </div>
-                    </article>
-
-                    <!-- <div class="ladder">
-                        <div class="ladder-block"></div>
-                        <div class="ladder-block"></div>
-                        <div class="ladder-block"></div>
-                        <div class="ladder-block"></div>
-
-                    </div> -->
-                    <div class="elevator"></div>
-
-                    <article class="project-card">
-
-                        <img src="Images\HSH_MainMenu.png">
-
-                        <div class="project-content">
-                            <div class="project-info">
-                                <h4>Zwielicht der Hieroglyphen</h4>
-
-                                <p>
-                                    A board game about building a given word, by occupying the right letters on the
-                                    board.
-                                </p>
-
-                                <p>
-                                    Technologies used: Big Printer, 3D Printer, Jigsaw
-                                </p>
-                            </div>
-
-                        </div>
-                        <div class="project-entry" data-link="Zwielicht_der_Hieroglyphen\Hieroglyphen.html">
-                            <img src="Images\TürZu.png" alt="jpg icon">
-                        </div>
-                    </article>
-
-                </div>
-
-            </section>
-
-
-            <section id="personal-projects">
-
-                <h3>Personal Projects</h3>
-
-                <div class="project-grid">
-
-                    <!-- Project cards go here -->
-                    <article class="project-card">
-
-                        <img src="Images\MainMenu.png">
-
-                        <div class="project-content">
-                            <div class="project-info">
-                                <h4>Project Name</h4>
-
-                                <p>
-                                    Description
-                                </p>
-
-                                <p>
-                                    Unreal Engine
-                                </p>
-                            </div>
-
-
-                        </div>
-                        <div class="project-entry" data-link="Zwielicht_der_Hieroglyphen\Hieroglyphen.html">
-                            <img src="Images\TürZu.png" alt="jpg icon">
-                        </div>
-                    </article>
-
-                    <!-- <div class="ladder">
-                        <div class="ladder-block"></div>
-                        <div class="ladder-block"></div>
-                        <div class="ladder-block"></div>
-                        <div class="ladder-block"></div>
-                    </div> -->
-
-                    <div class="elevator"></div>
-
-                    <article class="project-card">
-
-                        <img src="Images\MainMenu.png">
-
-                        <div class="project-content">
-                            <div class="project-info">
-                                <h4>Project Name</h4>
-
-                                <p>
-                                    Description
-                                </p>
-
-                                <p>
-                                    Unreal Engine
-                                </p>
-                            </div>
-
-
-                        </div>
-                        <div class="project-entry" data-link="Zwielicht_der_Hieroglyphen\Hieroglyphen.html">
-                            <img src="Images\TürZu.png" alt="jpg icon">
-                        </div>
-                    </article>
-                </div>
-
-            </section>
 
         </section>
 
+        <section id="personal-projects" class="district personal">
+            <div class="district-sign">Personal</div>
 
-        <section id="about">
+            <article class="project-card">
+                <h4>Project Name</h4>
+                <img class="shot" src="Images/MainMenu.png" alt="">
+                <p class="tagline">Description</p>
+                <ul class="tags">
+                    <li>Unreal Engine</li>
+                </ul>
+                <div class="project-entry" data-link="Zwielicht_der_Hieroglyphen/Hieroglyphen.html"><img
+                        src="Images/TürZu.png" alt="Enter project"></div>
+
+                <article class="project-card upper">
+                    <h4>Project Name</h4>
+                    <img class="shot" src="Images/MainMenu.png" alt="">
+                    <p class="tagline">Description</p>
+                    <ul class="tags">
+                        <li>Unreal Engine</li>
+                    </ul>
+                    <div class="project-entry" data-link="Zwielicht_der_Hieroglyphen/Hieroglyphen.html"><img
+                            src="Images/TürZu.png" alt="Enter project"></div>
+                    <div class="tower-top" aria-hidden="true"></div>
+                </article>
+            </article>
+            <div class="elevator"></div>
+            <div class="elevator-shaft"></div>
+
+
+        </section>
+
+        <section id="about" class="plaza">
             <h2>About Me</h2>
             <p>Introduction</p>
         </section>
 
-
-        <section id="contact">
+        <section id="contact" class="plaza">
             <h2>Contact</h2>
             <p>Contact info</p>
         </section>
+
     </main>
 
-
-    <footer>
-        <p>© 2026 Benjamin</p>
-    </footer>
     <canvas id="gameCanvas"></canvas>
 
-    <script type="module" src="MainPage\game.js"></script>
+    <script type="module" src="MainPage\test.js"></script>
+
+    <script>
+        (() => {
+            const links = [...document.querySelectorAll(".hud a")];
+            const targets = links.map(a => document.querySelector(a.getAttribute("href")));
+            const fill = document.querySelector(".track span");
+
+            const update = () => {
+                const max = document.documentElement.scrollWidth - innerWidth;
+                fill.style.width = (max > 0 ? scrollX / max * 100 : 0) + "%";
+                let best = 0, dist = Infinity;
+                targets.forEach((t, i) => {
+                    const r = t.getBoundingClientRect();
+                    const d = Math.abs(r.left + r.width / 2 - innerWidth / 2);
+                    if (d < dist) { dist = d; best = i; }
+                });
+                links.forEach((a, i) => a.classList.toggle("active", i === best));
+            };
+            addEventListener("scroll", update, { passive: true });
+            addEventListener("resize", update);
+            update();
+
+            links.forEach((a, i) => a.addEventListener("click", e => {
+                e.preventDefault();
+                const r = targets[i].getBoundingClientRect();
+                const x = scrollX + r.left + r.width / 2 - innerWidth / 2;
+                const duration = Math.min(2600, Math.max(900, Math.abs(x - scrollX) * 0.7));
+                window.glideTo(x, duration);
+            }));
+
+        })();
+    </script>
 </body>
 
 </html>
