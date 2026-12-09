@@ -483,3 +483,269 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================================
+   SPIELMODUS-ERGÄNZUNGEN: ans ENDE von HomeSweetHome.css kopieren.
+   Normalmodus = ganz normale Projektseite im warmen Look.
+   Spielmodus: zuerst übertrieben einladend, dann reißt die Seite auf (Klasse body.real = echte Welt).
+   ========================================================= */
+
+:root {
+    --border: #5e2541;
+    /* wurde in der Galerie benutzt, war aber nie definiert */
+    --accent: #f6d98f;
+}
+
+body {
+    /* padding-top: 56px; */
+    transition: background-color 0.6s;
+}
+
+/* LEISTE */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10002;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(37, 22, 14, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid #5e2541;
+}
+
+.back-link {
+    color: #f0e2c8;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: #f6d98f;
+}
+
+.game-toggle {
+    padding: 6px 14px;
+    background: transparent;
+    color: #f0e2c8;
+    border: 1px solid #8f7461;
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.game-toggle[aria-pressed="true"] {
+    color: #f6d98f;
+    border-color: #f6d98f;
+}
+
+.lightbox {
+    z-index: 10003;
+}
+
+/* Die Tür öffnet gameMode.js, nicht mehr das CSS */
+.project-entry:hover img {
+    content: normal;
+}
+
+/* NORMALMODUS */
+body:not(.game-on) .helper-platform,
+body:not(.game-on) .project-entry,
+body:not(.game-on) .cozy-banner {
+    display: none;
+}
+
+/* ZUHAUSE: übertrieben einladend */
+body.game-on:not(.real)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    /* background: radial-gradient(ellipse at center, rgba(255, 214, 140, 0.16), rgba(255, 150, 70, 0.3)); */
+}
+
+.cozy-banner {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    z-index: 10001;
+    transform: translateX(-50%);
+    padding: 8px 20px;
+    background: rgba(255, 238, 205, 0.96);
+    color: #7a3b12;
+    border-radius: 999px;
+    font: bold 15px Arial, sans-serif;
+    box-shadow: 0 0 26px rgba(255, 190, 110, 0.85);
+    pointer-events: none;
+    animation: cozy-pulse 3s ease-in-out infinite;
+}
+
+body.real .cozy-banner {
+    display: none;
+}
+
+@keyframes cozy-pulse {
+    50% {
+        box-shadow: 0 0 40px rgba(255, 190, 110, 1);
+    }
+}
+
+body.stayed .cozy-banner {
+    animation-duration: 1.2s;
+}
+
+/* ECHTE WELT: gleiches Layout, andere Farben. Gilt für die ganze Seite (body.real)
+   und für die Kopie, die nur durch die Risse sichtbar ist (.real-layer). */
+.real-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    z-index: 5;
+    pointer-events: none;
+}
+
+body.real,
+.real-layer {
+    background-color: #705d40;
+    color: #cfd6df;
+}
+
+body.real .hero-platform,
+.real-layer .hero-platform {
+    background: #006aff;
+}
+
+body.real .info-platform,
+body.real .helper-platform,
+body.real .screenshot-gallery,
+.real-layer .info-platform,
+.real-layer .helper-platform,
+.real-layer .screenshot-gallery {
+    background: #422d1b;
+    border-color: #5c3d4d;
+    box-shadow: 0 6px 0 #0a0d12;
+}
+
+body.real .info-platform h2,
+body.real .screenshot-gallery h2,
+.real-layer .info-platform h2,
+.real-layer .screenshot-gallery h2 {
+    color: #e7ff8f;
+}
+
+body.real .info-platform h3,
+.real-layer .info-platform h3 {
+    color: #dfe7f3;
+}
+
+body.real .info-platform p,
+.real-layer .info-platform p {
+    color: #dfe7f3;
+}
+
+body.real .screenshot-category,
+body.real .screenshot-summary,
+.real-layer .screenshot-category,
+.real-layer .screenshot-summary {
+    background: #693c32;
+}
+
+body.real .screenshot-summary,
+.real-layer .screenshot-summary {
+    border-left-color: #ad477a;
+    color: #dfe7f3;
+}
+
+.real-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    z-index: 5;
+    pointer-events: none;
+
+    overflow: hidden;
+}
+
+/* HINWEISE */
+.hsh-hint {
+    position: absolute;
+    z-index: 10001;
+    transform: translate(-50%, -100%);
+    padding: 8px 16px;
+    background: rgba(37, 22, 14, 0.94);
+    border: 2px solid #f6d98f;
+    border-radius: 10px;
+    color: #f0e2c8;
+    font: 14px Arial, sans-serif;
+    pointer-events: none;
+}
+
+.hsh-hint[hidden] {
+    display: none;
+}
+
+.hsh-toast {
+    position: fixed;
+    top: 112px;
+    left: 50%;
+    z-index: 10001;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    background: rgba(37, 22, 14, 0.96);
+    border: 2px solid #f6d98f;
+    border-radius: 10px;
+    color: #f0e2c8;
+    font: 15px Arial, sans-serif;
+}
+
+.hsh-toast[hidden] {
+    display: none;
+}
+
+.hsh-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.hsh-actions button,
+.hsh-actions a {
+    padding: 6px 12px;
+    background: #f6d98f;
+    border: 0;
+    border-radius: 999px;
+    color: #2b1b14;
+    font: bold 13px Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.swap-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 10004;
+    background: #fff;
+    pointer-events: none;
+    animation: swap-flash 0.9s ease-out forwards;
+}
+
+@keyframes swap-flash {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
