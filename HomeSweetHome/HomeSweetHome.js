@@ -12,8 +12,8 @@ import { Animation } from "../CommonClasses/animation.js";
    Spielfigur, Kamera, Türen und Tasten stecken in CommonClasses/gameMode.js.
    ========================================================= */
 
-const FIRST_CRACK_AFTER = 1000;   // ms nach Spielstart
-const NEXT_CRACK_EVERY = 1000;
+const FIRST_CRACK_AFTER = 5000;   // ms nach Spielstart
+const NEXT_CRACK_EVERY = 10000;
 const MAX_CRACKS = 5;
 const CRACK_GROW_TIME = 3000;
 const REPAIR_TIME = 1500;          // ms, E halten
@@ -140,6 +140,20 @@ const lightbox = document.getElementById("lightbox");
 const hint = document.querySelector(".hsh-hint");
 const toast = document.querySelector(".hsh-toast");
 
+let mouseX = 0;
+let mouseY = 0;
+let lastEnemyCount = -1;
+
+const hud = document.querySelector(".hsh-hud");
+const enemyCounter = hud.querySelector(".hsh-enemies b");
+const carryInfo = hud.querySelector(".hsh-carry");
+
+addEventListener("mousemove", (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+
+
+// nur Elemente der echten Seite, nicht der Kopie für die Risse
+const level = () => document.querySelector(".project-level:not(.real-layer)");
+const all = (selector) => [...level().querySelectorAll(selector)];
 /* ---------- Meldungen ---------- */
 
 function showToast(text, actions = [], ms = 0) {
@@ -191,7 +205,7 @@ function makeCrack(cx, cy) {
 const crackScale = (c, now) => Math.min(1, (now - c.born) / CRACK_GROW_TIME) * (1 - c.repair);
 
 function spawnCrack() {
-    const targets = [...document.querySelectorAll(".info-platform, .screenshot-gallery")];
+    const targets = all(".info-platform, .screenshot-gallery");
     for (let tries = 0; tries < 10; tries++) {
         const r = targets[Math.floor(Math.random() * targets.length)].getBoundingClientRect();
         const cx = r.left + scrollX + r.width * (0.2 + Math.random() * 0.6);
@@ -326,10 +340,10 @@ function updateRealLayer(now) {
 
 function buildFurniture() {
     furniturePlatforms.length = 0;
-    document.querySelectorAll(".hero-platform, .info-platform, .helper-platform, .screenshot-gallery")
+    all(".hero-platform, .info-platform, .helper-platform, .screenshot-gallery")
         .forEach((el) => furniturePlatforms.push(new Platform(el)));
 
-    const r = document.querySelector(".info-platform").getBoundingClientRect();
+    const r = all(".info-platform")[0].getBoundingClientRect()
     furniture.length = 0;
     [...FURNITURE_IMAGES].sort(() => Math.random() - 0.5).slice(0, 3).forEach((src, i) => {
         furniture.push(new Furniture(r.left + scrollX + r.width * (0.2 + i * 0.3), r.top + scrollY - 140, src, furniturePlatforms));
@@ -337,6 +351,7 @@ function buildFurniture() {
 }
 
 function startRound() {
+    lastEnemyCount = -1;
     phase = "cozy";
     repairs = 0;
     carried = null;
@@ -352,6 +367,8 @@ function startRound() {
 }
 
 function stopRound() {
+    hud.hidden = true;
+    lastEnemyCount = -1;
     gameOn = false;
     playerRef = null;
     cracks.length = 0;
@@ -398,7 +415,7 @@ function enterReal() {
     flash();
     buildSpawnPoints();
     spawnEnemies(playerRef);
-    showToast("This is the real world. Throw furniture at them.", [], 6000);
+    showToast("You are escaping! Destroy all enemies by throwing furniture at them.", [], 6000);
 }
 
 function endStay() {
@@ -456,6 +473,88 @@ addEventListener("mousedown", (e) => {       // Linksklick: Möbel werfen (im Zu
     }
     carried = null;
 });
+
+
+
+
+
+
+function drawPickupBadges(ctx, player) {            // E über Möbeln in Reichweite
+    if (carried) return;
+    for (const item of furniture) {
+        if (item.isPickedUp) continue;
+        const dx = player.x + player.width / 2 - (item.x + item.width / 2);
+        const dy = player.y + player.height / 2 - (item.y + item.height / 2);
+        if (Math.hypot(dx, dy) >= PICKUP_DISTANCE) continue;
+        const x = item.x + item.width / 2 - scrollX;
+        const y = item.y - 14 - scrollY;
+        ctx.save();
+        ctx.fillStyle = "#2b1b14";
+        ctx.strokeStyle = "#f6d98f";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x - 11, y - 11, 22, 22, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#f6d98f";
+        ctx.font = "bold 13px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("E", x, y + 1);
+        ctx.restore();
+    }
+}
+
+function drawAim(ctx) {                             // Wurfbahn und Fadenkreuz in der echten Welt
+    if (phase !== "real" || !carried) return;
+    const cx = carried.x + carried.width / 2;
+    const cy = carried.y + carried.height / 2;
+    const angle = Math.atan2(mouseY + scrollY - cy, mouseX + scrollX - cx);
+    let x = cx, y = cy;
+    const vx = Math.cos(angle) * 16;
+    let vy = Math.sin(angle) * 16;
+
+    ctx.save();
+    ctx.fillStyle = "#f6d98f";
+    for (let i = 0; i < 40; i++) {
+        x += vx;
+        vy += carried.gravity;
+        y += vy; 
+        if (i % 3) continue;
+        ctx.globalAlpha = 0.7 * (1 - i / 40);
+        ctx.beginPath();
+        ctx.arc(x - scrollX, y - scrollY, 4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "#f6d98f";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mouseX, mouseY, 10, 0, Math.PI * 2);
+    ctx.moveTo(mouseX - 16, mouseY);
+    ctx.lineTo(mouseX + 16, mouseY);
+    ctx.moveTo(mouseX, mouseY - 16);
+    ctx.lineTo(mouseX, mouseY + 16);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function updateHud() {
+    const show = phase === "real" || phase === "won";
+    hud.hidden = !show;
+    if (!show) return;
+    if (enemies.length !== lastEnemyCount) {
+        lastEnemyCount = enemies.length;
+        enemyCounter.textContent = enemies.length;
+    }
+    carryInfo.textContent = carried ? "In hand · Left click: throw" : "Hands free · E: pick up furniture";
+}
+
+
+
+
+
+
 
 /* ---------- Jeden Frame ---------- */
 
@@ -530,6 +629,10 @@ function onFrame(dt, ctx) {
         if (enemy.animation && enemy.isMoving) enemy.animation.update(dt);
     }
 
+    drawPickupBadges(ctx, player);
+    drawAim(ctx);
+    updateHud();
+
     if (phase === "real" && enemiesSpawned && enemies.length === 0) win();
 }
 
@@ -539,9 +642,9 @@ function layoutHelpers() {
     extraHelpers.forEach((el) => el.remove());
     extraHelpers.length = 0;
 
-    const infoArea = document.querySelector(".info-area");
-    const infos = [...document.querySelectorAll(".info-platform")];
-    const helpers = [...document.querySelectorAll(".helper-platform")];
+    const infoArea = level().querySelector(".info-area");
+    const infos = all(".info-platform");
+    const helpers = all(".helper-platform");
     const GAP = 39;
 
     helpers.forEach((helper, index) => {
@@ -586,7 +689,7 @@ function layoutHelpers() {
 /* ---------- Spielmodus ---------- */
 
 const game = initGameMode({
-    platforms: ".info-platform, .helper-platform, .screenshot-gallery",
+    platforms: ".info-platform:not(.real-layer *), .helper-platform:not(.real-layer *), .screenshot-gallery:not(.real-layer *)",
     spawnOn: ".project-entry",
     spawnAt: 0,
     spawnFromBottom: true,
