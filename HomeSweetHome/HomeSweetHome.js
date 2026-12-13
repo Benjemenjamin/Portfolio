@@ -519,7 +519,7 @@ function drawAim(ctx) {                             // Wurfbahn und Fadenkreuz i
     for (let i = 0; i < 40; i++) {
         x += vx;
         vy += carried.gravity;
-        y += vy; 
+        y += vy;
         if (i % 3) continue;
         ctx.globalAlpha = 0.7 * (1 - i / 40);
         ctx.beginPath();
@@ -722,7 +722,7 @@ document.querySelectorAll(".screenshot-category").forEach((category) => {
 const lightboxImage = document.getElementById("lightbox-image");
 const counter = document.getElementById("lightbox-counter");
 const categoryLabel = document.getElementById("lightbox-category");
-const screenshots = document.querySelectorAll(".screenshot-grid img");
+const screenshots = all(".screenshot-grid img");
 
 let currentImageIndex = 0;
 

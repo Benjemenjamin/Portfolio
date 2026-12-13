@@ -427,3 +427,79 @@ h1 {
 .project-entry:hover img {
     content: url("../Images/TürOffen.png");
 }
+
+/* =========================================================
+   SPIELMODUS-ERGÄNZUNGEN: ans ENDE von RicknRoll.css kopieren.
+   Normalmodus: die Etagen-Infos stehen offen da, kein Aufzug, keine Metro-Station
+   (die Club-Tür zum Spiel bleibt als Link sichtbar).
+   Spielmodus (body.game-on): dein bisheriges Verhalten mit Wänden und Aufzug.
+   ========================================================= */
+
+/* LEISTE */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10002;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(23, 29, 41, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid #52677e;
+}
+
+.back-link {
+    color: #cfe6f5;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: #8bdcff;
+}
+
+.game-toggle {
+    padding: 6px 14px;
+    background: transparent;
+    color: #cfe6f5;
+    border: 1px solid #52677e;
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.game-toggle[aria-pressed="true"] {
+    color: #8bdcff;
+    border-color: #8bdcff;
+}
+
+/* NORMALMODUS */
+body:not(.game-on) .floor-wall,
+body:not(.game-on) .elevator,
+body:not(.game-on) .metro-building {
+    display: none;
+}
+
+/* TÜREN: gameMode.js setzt "near", wenn der Spieler davor steht (vorher "player-hover") */
+.floor-0 .project-entry.near {
+    --backdrop-length: 95%;
+}
+
+.project-entry.near::after {
+    content: "E";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    background: #171d29;
+    border: 2px solid #8bdcff;
+    border-radius: 5px;
+    color: #8bdcff;
+    font: bold 13px/18px Arial, sans-serif;
+    text-align: center;
+}
