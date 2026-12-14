@@ -1,0 +1,745 @@
+/* =========================
+   Allgemeines Layout
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: #15181e;
+    color: #f0f0f0;
+    font-family: Arial, sans-serif;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-color: rgba(255, 255, 255, 0.432);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    z-index: 2;
+}
+
+/* background-color: #525f79; */
+body.lights-on::before {
+    opacity: 1;
+}
+
+body.lights-on .hero-platform {
+    background-color: #adc6f7;
+}
+
+body.lights-on .info-platform {
+    background-color: #3b415c;
+    border-color: #5c6d86;
+    box-shadow: 0 8px 0 #242b36;
+}
+
+body.lights-on .helper-platform {
+    background-color: #3b415c;
+    border-color: #5c6d86;
+    box-shadow: 0 5px 0 #242b36;
+}
+
+body.lights-on .screenshot-gallery {
+    background-color: #3b415c;
+    border-color: #5c6d86;
+    box-shadow: 0 8px 0 #242b36;
+}
+
+.project-level {
+    position: relative;
+    /* width: 100%; */
+    padding: 0 40px 80px;
+}
+
+#gameCanvas {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.project-entry img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.project-entry {
+    position: absolute;
+    top: 0;
+    left: 20%;
+    transform: translateY(-100%);
+    width: 10%;
+    height: auto;
+}
+
+.project-entry:hover img {
+    content: url("../Images/TürOffen.png");
+}
+
+
+/* Erste Hilfsplattform */
+
+
+/* .helper-platform:nth-of-type(2) {
+    left: 48%;
+}
+
+.helper-platform:nth-of-type(4) {
+    left: 46%;
+}
+
+.helper-platform:nth-of-type(6) {
+    left: 48%;
+}
+
+.helper-platform:nth-of-type(8) {
+    left: 46%;
+} */
+/* =========================
+   Titelbild
+========================= */
+
+.hero-platform {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #252a32;
+    border-radius: 0 0 12px 12px;
+    z-index: 3;
+}
+
+.hero-platform img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 3;
+}
+
+.hero-platform h1 {
+    position: absolute;
+    left: 30px;
+    bottom: 15px;
+    margin: 0;
+    color: white;
+    font-size: clamp(24px, 3vw, 40px);
+    text-shadow: 2px 2px 8px black;
+    z-index: 3;
+}
+
+/* =========================
+   Textplattformen
+========================= */
+.helper-platform {
+    position: absolute;
+    width: 180px;
+    height: 18px;
+    background-color: #252d38;
+    border: 2px solid #465364;
+    border-radius: 5px;
+    box-shadow: 0 5px 0 #101318;
+    z-index: 3;
+}
+
+.info-area {
+    display: flex;
+    flex-direction: column;
+    padding: 100px 0;
+    position: relative;
+}
+
+.info-platform {
+    position: relative;
+    width: 45%;
+    min-height: 150px;
+    padding: 15px;
+    background-color: #252d38;
+    border: 2px solid #465364;
+    border-radius: 10px;
+    box-shadow: 0 8px 0 #101318;
+    z-index: 3;
+}
+
+
+.info-platform:nth-child(1),
+.info-platform:nth-child(5),
+.info-platform:nth-child(6) {
+    align-self: flex-start;
+    margin-top: -40px;
+}
+
+
+.info-platform:nth-child(2),
+.info-platform:nth-child(3),
+.info-platform:nth-child(7) {
+    align-self: flex-end;
+    width: 45%;
+    margin-top: -40px;
+}
+
+.info-platform h2 {
+    margin-top: 0;
+    color: #8fc8ff;
+    font-size: 24px;
+}
+
+.info-platform p {
+    margin-bottom: 0;
+    line-height: 1.6;
+    color: #d5dbe3;
+}
+
+/* =========================
+   Screenshot-Bereich
+========================= */
+
+/* Screenshot gallery */
+
+.screenshot-gallery {
+    position: relative;
+    width: 100%;
+    padding: 28px;
+    background-color: #252d38;
+    border: 2px solid #465364;
+    border-radius: 10px;
+    box-shadow: 0 8px 0 #101318;
+    z-index: 3;
+}
+
+.screenshot-gallery h2 {
+    margin-top: 0;
+    margin-bottom: 24px;
+    color: #8fc8ff;
+    font-size: 28px;
+}
+
+
+/* Screenshot categories */
+
+.screenshot-category {
+    margin-top: 25px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #203f5a;
+}
+
+/* .screenshot-category summary {
+    padding: 18px 20px;
+    background: #203f5a;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--accent);
+    list-style: none;
+    border-left: 4px solid #8fc8ff;
+}
+
+.screenshot-category summary::-webkit-details-marker {
+    display: none;
+}
+
+.screenshot-category summary::after {
+    content: "+";
+    float: right;
+}
+
+.screenshot-category.open summary::after {
+    content: "−";
+} */
+
+.screenshot-summary {
+    padding: 18px 20px;
+    background: #203f5a;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--accent);
+    border-left: 4px solid #8fc8ff;
+}
+
+.screenshot-summary::after {
+    content: "+";
+    float: right;
+}
+
+.screenshot-category.open .screenshot-summary::after {
+    content: "−";
+}
+
+
+/* Smooth opening and closing */
+
+.screenshot-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.4s ease;
+}
+
+.screenshot-category.open .screenshot-content {
+    grid-template-rows: 1fr;
+}
+
+.screenshot-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.screenshot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.screenshot-category.open .screenshot-content {
+    grid-template-rows: 1fr;
+}
+
+.screenshot-category.open .screenshot-content>.screenshot-grid {
+    padding: 20px;
+}
+
+.screenshot-content>.screenshot-grid {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 20px;
+}
+
+/* Screenshot grid */
+
+.screenshot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.screenshot-grid img {
+    display: block;
+    width: 100%;
+    object-fit: contain;
+    border: 4px solid #000000;
+    border-radius: 6px;
+    box-sizing: border-box;
+    transition: transform 0.2s ease;
+}
+
+.screenshot-grid img:hover {
+    transform: scale(1.03);
+    border-color: #55a7f3;
+}
+
+.lightbox {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.9);
+
+    justify-content: center;
+    align-items: center;
+
+    padding: 40px;
+}
+
+.lightbox.active {
+    display: flex;
+}
+
+.lightbox img {
+    max-width: 90%;
+    max-height: 85vh;
+    object-fit: contain;
+
+    border: 2px solid #55a7f3;
+    border-radius: 8px;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+
+    color: white;
+    font-size: 40px;
+    cursor: pointer;
+}
+
+.screenshot-grid img {
+    cursor: zoom-in;
+}
+
+.lightbox img {
+    cursor: default;
+}
+
+
+.lightbox button {
+    position: absolute;
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 35px;
+    transition: color 0.2s;
+}
+
+.lightbox button:hover {
+    color: #55a7f3;
+}
+
+
+
+.lightbox-prev {
+    left: 30px;
+}
+
+.lightbox-next {
+    right: 30px;
+}
+
+#lightbox-counter {
+    position: absolute;
+    bottom: 20px;
+    color: white;
+    font-size: 16px;
+}
+
+#lightbox-category {
+    position: absolute;
+    top: 25px;
+
+    color: #55a7f3;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* =========================
+   Platz für die Leitern
+========================= */
+
+/* Die seitlichen 100px im project-level
+   sind zunächst für die Leitern vorgesehen.
+   Die Leitern selbst werden später ergänzt. */
+
+#hiddenCodePosition {
+    position: absolute;
+    top: 125%;
+    left: 50%;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+#hiddenTextPosition {
+    position: absolute;
+    top: 105%;
+    left: 20%;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+
+#hiddenArrowPosition {
+    position: absolute;
+    top: -5%;
+    left: 50%;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.hiddenTextPosition2 {
+    position: absolute;
+    top: -10%;
+    left: 20%;
+    width: 500px;
+    height: 100px;
+    pointer-events: none;
+}
+
+#lightposition {
+    position: absolute;
+    top: -212%;
+    left: 63%;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+
+.info-platform h3 {
+    margin-bottom: 5px;
+    color: #ddd;
+}
+
+.info-platform p {
+    margin-top: 0;
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+.info-platform ul {
+    padding-left: 25px;
+    margin-top: 5px;
+    margin-bottom: -5px;
+    line-height: 1.6;
+}
+
+.info-platform li {
+    margin-bottom: 5px;
+}
+
+/* =========================
+   Anpassung für kleinere Bildschirme
+========================= */
+
+@media (max-width: 800px) {
+    .project-level {
+        padding: 0 50px 60px;
+    }
+
+    .hero-platform {
+        height: 240px;
+    }
+
+    .info-area {
+        gap: 60px;
+        padding: 60px 0;
+    }
+
+    .info-platform,
+    .info-platform:nth-child(even) {
+        width: 85%;
+    }
+
+    .screenshot-gallery {
+        padding: 18px;
+    }
+
+    .screenshot-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+@media (max-width: 500px) {
+    .project-level {
+        padding: 0 35px 40px;
+    }
+
+    .hero-platform {
+        height: 200px;
+    }
+
+    .hero-platform h1 {
+        left: 15px;
+        bottom: 12px;
+    }
+
+    .info-platform,
+    .info-platform:nth-child(even) {
+        width: 100%;
+        padding: 18px;
+    }
+
+    .screenshot-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   SPIELMODUS-ERGÄNZUNGEN: ans ENDE von electryca.css kopieren.
+   Normalmodus = Seite beleuchtet (lights-on), ruhige Spalte, ohne Spielobjekte.
+   Spielmodus (body.game-on) = dein bisheriges Layout mit Zickzack und Helferplattformen.
+   ========================================================= */
+
+:root {
+    --border: #465364;
+    /* wurde in der Galerie benutzt, war aber nie definiert */
+    --accent: #8fc8ff;
+}
+
+body {
+    padding-top: 56px;
+    /* Platz für die Leiste */
+}
+
+/* LEISTE */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10002;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(21, 24, 30, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid #465364;
+}
+
+.back-link {
+    color: #d5dbe3;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: #8fc8ff;
+}
+
+.game-toggle {
+    padding: 6px 14px;
+    background: transparent;
+    color: #d5dbe3;
+    border: 1px solid #5c6d86;
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.game-toggle[aria-pressed="true"] {
+    color: #8fc8ff;
+    border-color: #8fc8ff;
+}
+
+.lightbox {
+    z-index: 10003;
+    /* über der Leiste */
+}
+
+/* Die Tür öffnet das Skript (gameMode.js), nicht mehr das CSS */
+.project-entry:hover img {
+    content: normal;
+}
+
+/* NORMALMODUS */
+body:not(.game-on) .helper-platform,
+body:not(.game-on) .project-entry,
+body:not(.game-on) .game-only {
+    display: none;
+}
+
+/* body:not(.game-on) .info-area {
+    gap: 28px;
+    padding: 40px 0;
+}
+
+body:not(.game-on) .info-platform:nth-child(n) {
+    align-self: auto;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+} */
+
+
+/* =========================================================
+   SPIELMODUS-ERGÄNZUNGEN: ans ENDE von silentcomplex.css kopieren.
+   Voraussetzung: silentcomplex.css enthält das Layout wie auf der Electryca-Seite
+   (.info-area, .info-platform, .helper-platform, .project-entry, Galerie, Lightbox).
+   Normalmodus: Helferplattformen und Tür sind ausgeblendet, sonst derselbe Aufbau.
+   ========================================================= */
+
+:root {
+    --border: #465364;
+    /* wird in der Galerie benutzt, war bisher nie definiert */
+    --accent: #8fc8ff;
+}
+
+body {
+    padding-top: 56px;
+    /* Platz für die Leiste */
+}
+
+/* LEISTE */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10002;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(21, 24, 30, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid #465364;
+}
+
+.back-link {
+    color: #d5dbe3;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: #8fc8ff;
+}
+
+.game-toggle {
+    padding: 6px 14px;
+    background: transparent;
+    color: #d5dbe3;
+    border: 1px solid #5c6d86;
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.game-toggle[aria-pressed="true"] {
+    color: #8fc8ff;
+    border-color: #8fc8ff;
+}
+
+.lightbox {
+    z-index: 10003;
+    /* über der Leiste */
+}
+
+/* Die Tür öffnet gameMode.js, nicht mehr das CSS */
+.project-entry:hover img {
+    content: normal;
+}
+
+/* Hinweis E über der Tür, wenn der Spieler davor steht */
+.project-entry.near::after {
+    content: "E";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    background: #15181e;
+    border: 2px solid #8fc8ff;
+    border-radius: 5px;
+    color: #8fc8ff;
+    font: bold 13px/18px Arial, sans-serif;
+    text-align: center;
+}
+
+/* NORMALMODUS */
+body:not(.game-on) .helper-platform,
+body:not(.game-on) .project-entry {
+    display: none;
+}
