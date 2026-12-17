@@ -312,6 +312,19 @@ body:not(.game-on) .project-card {
     transform: rotate(45deg);
 }
 
+
+.taxi {
+    z-index: 1000;
+    padding-left: 100px;
+}
+
+.taxi img {
+    /* position: fixed; */
+    width: 250px;
+    height: auto;
+    pointer-events: none;
+}
+
 /* TÜREN */
 .project-entry {
     position: absolute;
