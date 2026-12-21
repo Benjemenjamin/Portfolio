@@ -818,10 +818,10 @@ elevatorMenu.hidden = true;
 
 elevatorMenu.innerHTML = `
     <button type="button" data-floor="1">
-        Hochfahren
+         ▲
     </button>
     <button type="button" data-floor="0">
-        Runterfahren
+        ▼
     </button>
 `;
 
@@ -837,7 +837,20 @@ function updateElevatorMenu(elevator) {
     upButton.disabled = floor === 1;
     downButton.disabled = floor === 0;
 
-    // Position neben dem Aufzug berechnen
+    // Farben des jeweiligen Distrikts übernehmen
+    const styles = getComputedStyle(elevator);
+
+    elevatorMenu.style.setProperty(
+        "--project-accent",
+        styles.getPropertyValue("--project-accent")
+    );
+
+    elevatorMenu.style.setProperty(
+        "--project-glow",
+        styles.getPropertyValue("--project-glow")
+    );
+
+    // Position berechnen
     const rect = elevator.getBoundingClientRect();
 
     elevatorMenu.style.left = `${rect.right + 12}px`;

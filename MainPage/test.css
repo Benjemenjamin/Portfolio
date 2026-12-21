@@ -659,13 +659,26 @@ body:not(.game-on) .project-card {
 }
 
 .elevator-menu button {
-    padding: 12px 24px;
+    color: #10131a;
+    background: #262c2b;
+    padding: 2px 2px;
     cursor: pointer;
+    width: 50px;
+    font-size: 200%;
+    border-radius: 8px;
 }
 
 .elevator-menu button:disabled {
-    opacity: 0.4;
+    color: #262c2b;
+    background: #323a39;
     cursor: not-allowed;
+}
+
+.elevator-menu button:hover:not(:disabled) {
+    background: #262c2b;
+    color: var(--project-accent);
+    text-shadow: 0 0 5px var(--project-accent),
+        0 0 10px var(--project-glow);
 }
 
 
