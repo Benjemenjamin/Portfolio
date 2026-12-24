@@ -208,7 +208,7 @@ function layoutHelpers() {
 }
 
 const game = initGameMode({
-    platforms: ".hero-platform, .info-platform, .helper-platform, .screenshot-gallery, .bonus",
+    platforms: ".hero-platform, .info-platform, .helper-platform, .screenshot-gallery, .bonus, .screenshot-category",
     spawnOn: ".info-platform",
     isBlocked: () => document.getElementById("lightbox").classList.contains("active"),
     onBeforeActivate() {            // Spielelemente sind sichtbar, Helferplattformen lassen sich messen

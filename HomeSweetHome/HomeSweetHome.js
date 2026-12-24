@@ -689,7 +689,7 @@ function layoutHelpers() {
 /* ---------- Spielmodus ---------- */
 
 const game = initGameMode({
-    platforms: ".info-platform:not(.real-layer *), .helper-platform:not(.real-layer *), .screenshot-gallery:not(.real-layer *)",
+    platforms: ".info-platform:not(.real-layer *), .helper-platform:not(.real-layer *), .screenshot-gallery:not(.real-layer *), .screenshot-category:not(.real-layer *)",
     spawnOn: ".project-entry",
     spawnAt: 0,
     spawnFromBottom: true,

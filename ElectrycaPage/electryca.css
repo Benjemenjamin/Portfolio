@@ -25,15 +25,15 @@ body::before {
 }
 
 /* background-color: #525f79; */
-body.lights-on::before {
+/* body.lights-on::before {
     opacity: 1;
-}
+} */
 
-body.lights-on .hero-platform {
+/* body.lights-on .hero-platform {
     background-color: #adc6f7;
-}
+} */
 
-body.lights-on .info-platform {
+/* body.lights-on .info-platform {
     background-color: #3b415c;
     border-color: #5c6d86;
     box-shadow: 0 8px 0 #242b36;
@@ -49,7 +49,7 @@ body.lights-on .screenshot-gallery {
     background-color: #3b415c;
     border-color: #5c6d86;
     box-shadow: 0 8px 0 #242b36;
-}
+} */
 
 .project-level {
     position: relative;

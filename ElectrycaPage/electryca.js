@@ -260,7 +260,7 @@ function spawnEnemies(player) {
 /* ---------- Spielmodus ---------- */
 
 const game = initGameMode({
-    platforms: ".info-platform, .helper-platform, .screenshot-gallery",
+    platforms: ".info-platform, .helper-platform, .screenshot-gallery, .screenshot-category",
     spawnOn: ".project-entry",
     spawnAt: 0,
     spawnFromBottom: true,

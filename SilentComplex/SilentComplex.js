@@ -68,7 +68,7 @@ function layoutHelpers() {
 /* ---------- Spielmodus ---------- */
 
 const game = initGameMode({
-    platforms: ".info-platform, .helper-platform, .screenshot-gallery",
+    platforms: ".info-platform, .helper-platform, .screenshot-gallery, .screenshot-category",
     spawnOn: ".project-entry",             // Start an der Tür oberhalb der ersten Info-Box
     spawnAt: 0,
     spawnFromBottom: true,

@@ -135,7 +135,7 @@ body {
 
 /* Ausnahmen pro Sektion */
 #university-projects {
-    --before: 900px;
+    --before: 1400px;
 }
 
 #personal-projects {
