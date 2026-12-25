@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piramania</title>
+    <link rel="stylesheet" href="piramania.css">
+</head>
+
+<body>
+    <canvas id="gameCanvas"></canvas>
+
+    <header class="topbar">
+        <a class="back-link" href="../index.html">← Back to portfolio</a>
+        <button type="button" id="gameToggle" class="game-toggle" aria-pressed="false">Game mode: off</button>
+    </header>
+
+    <main class="project-level">
+        <h1>Piramania</h1>
+        <section class="hero-platform">
+            <img src="..\Images/MainMenu.png" alt="SilentComplex">
+        </section>
+
+
+        <section class="info-area">
+
+            <div class="info-platform">
+                <div class="project-entry" data-link="../index.html">
+                    <img src="..\Images\TürZu.png" alt="jpg icon">
+                </div>
+                <h2>About</h2>
+                <h3>Context</h3>
+                <p>
+                    This is my first personal project, which I started developing in my free time during my third
+                    semester.
+                </p>
+                <h3>Goals</h3>
+                <p>
+                    I wanted to implement new interesting mechanics, which i haven´t had the chance to, during my uni
+                    projects.
+                    Immersive sound design, level design and flow were also a big focus.
+                </p>
+                <h3>Gameplay</h3>
+                <p>
+                    It´s a first person horror game, set in a silent research complex. <br>
+                    A key aspect of the game is sound. Every action the player takes, makes a sound, which can be heard
+                    by a monster.
+                    The player has to find a way to either escape, or kill the monster.
+                </p>
+            </div>
+
+
+            <div class="info-platform">
+                <h2>Key mechanics</h2>
+                <ul>
+                    <li>Drones, which can be used to scout areas, solve puzzles or use as cameras</li>
+                    <li>Dynamic player sound system: sprinting leads to heavy breathing etc.</li>
+                    <li>Sound-based enemy detection system</li>
+                    <li>Dynamic light flicker when enemy is nearby</li>
+                    <li>Interactive in-game computer systems</li>
+
+                </ul>
+            </div>
+
+
+            <div class="info-platform">
+                <h2>Programs</h2>
+                <p>
+                <ul>
+                    <li>Unreal Engine 5.5</li>
+                    <li>Reaper</li>
+                </ul>
+                </p>
+            </div>
+
+        </section>
+
+        <section class="screenshot-gallery">
+            <h2>Screenshots</h2>
+
+            <div class="screenshot-category">
+                <div class="screenshot-summary">Drones</div>
+                <div class="screenshot-content">
+                    <div class="screenshot-inner">
+                        <div class="screenshot-grid">
+                            <img src="../Images\SilentComplex\Start.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Drone1.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Drone2.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Drone3.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Drone4.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Drone5.png" loading="lazy">
+                            <img src="../Images\SilentComplex\DroneTablet.png" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="screenshot-category">
+                <div class="screenshot-summary">Interactive PC</div>
+                <div class="screenshot-content">
+                    <div class="screenshot-inner">
+                        <div class="screenshot-grid">
+                            <img src="../Images\SilentComplex\Monster1.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc1.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc2.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc3.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc4.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc5.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc6.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc7.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc8.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc9.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc10.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Pc11.png" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="screenshot-category">
+                <div class="screenshot-summary">Generator</div>
+                <div class="screenshot-content">
+                    <div class="screenshot-inner">
+                        <div class="screenshot-grid">
+                            <img src="../Images\SilentComplex\Blackout1.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Blackout2.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Blackout3.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Generator1.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Generator2.png" loading="lazy">
+                            <img src="../Images\SilentComplex\Generator3.png" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+    </main>
+
+    <div id="lightbox" class="lightbox">
+
+        <button class="lightbox-close" aria-label="Close">&times;</button>
+
+        <div id="lightbox-category"></div>
+
+        <button class="lightbox-prev" aria-label="Previous image">
+            &#10094;
+        </button>
+
+        <img id="lightbox-image" src="" alt="">
+
+        <button class="lightbox-next" aria-label="Next image">
+            &#10095;
+        </button>
+
+        <div id="lightbox-counter"></div>
+
+    </div>
+    <script type="module" src="piramania.js"></script>
+</body>
+
+</html>
