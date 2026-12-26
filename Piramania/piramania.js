@@ -7,79 +7,109 @@ import { initGameMode } from "../CommonClasses/gameMode.js";
    ========================================================= */
 
 const lightbox = document.getElementById("lightbox");
-const extraHelpers = [];
 
-/* ---------- Helferplattformen (nur im Spielmodus) ---------- */
+// const harbor = document.querySelector(".project-entry");
+const harborElement = document.querySelector(
+    ".info-platform:nth-child(1) > .project-entry"
+);
+const rect = harborElement.getBoundingClientRect();
+const coastPoint1 = { x: 81, y: 37 };
+const coastPoint2 = { x: 84, y: 50 };
 
-function clearExtraHelpers() {
-    extraHelpers.forEach((el) => el.remove());
-    extraHelpers.length = 0;
-}
+const boat = {
+    x: 300,
+    y: 300,
+    angle: 0,
+    targetX: 300,
+    targetY: 300,
+    speed: 160,
+    moving: false
+};
 
-function layoutHelpers() {
-    clearExtraHelpers();
-
-    const infoArea = document.querySelector(".info-area");
-    const infos = [...document.querySelectorAll(".info-platform")];
-    const helpers = [...document.querySelectorAll(".helper-platform")];
-    const GAP = 39;
-
-    // 1) Jede Helferplattform neben ihre Info-Box setzen
-    helpers.forEach((helper, index) => {
-        const info = infos[index];
-        if (!info) return;
-        const infoRect = info.getBoundingClientRect();
-        const areaRect = helper.offsetParent.getBoundingClientRect();
-        helper.style.top = `${infoRect.top + infoRect.height / 2 - areaRect.top - helper.offsetHeight / 2}px`;
-        helper.style.left = index % 2 === 0
-            ? `${infoRect.right - areaRect.left + GAP}px`
-            : `${infoRect.left - areaRect.left - helper.offsetWidth - GAP}px`;
-    });
-
-    // 2) Bei hohen Info-Boxen zusätzliche Stufen einfügen
-    const areaRect = infoArea.getBoundingClientRect();
-    infos.forEach((info, index) => {
-        const helper = info.nextElementSibling;
-        if (!helper?.classList.contains("helper-platform")) return;
-
-        const infoRect = info.getBoundingClientRect();
-        const top = infoRect.top - areaRect.top;
-        const left = index % 2 === 0
-            ? infoRect.right - areaRect.left + GAP
-            : infoRect.left - areaRect.left - helper.offsetWidth - GAP;
-
-        const steps = infoRect.height >= 420 ? [0.8, 0.5, 0.2] : infoRect.height > 300 ? [0.65, 0.3] : null;
-        if (!steps) return;
-
-        helper.style.left = `${left}px`;
-        helper.style.top = `${top + infoRect.height * steps[0]}px`;
-
-        for (const step of steps.slice(1)) {
-            const extra = document.createElement("div");
-            extra.classList.add("helper-platform");
-            extra.style.left = `${left}px`;
-            extra.style.top = `${top + infoRect.height * step}px`;
-            infoArea.appendChild(extra);
-            extraHelpers.push(extra);
-        }
-    });
-}
-
+const boatKeys = {
+    w: false,
+    a: false,
+    s: false,
+    d: false
+};
 /* ---------- Spielmodus ---------- */
 
 const game = initGameMode({
-    platforms: ".info-platform, .helper-platform, .screenshot-gallery, .screenshot-category",
-    spawnOn: ".project-entry",             // Start an der Tür oberhalb der ersten Info-Box
+    platforms: ".info-platform, .screenshot-gallery, .screenshot-category",
+    spawnOn: ".project-entry",
     spawnAt: 0,
     spawnFromBottom: true,
     isBlocked: () => lightbox.classList.contains("active"),
-    onBeforeActivate: layoutHelpers,       // Spielelemente sind sichtbar, Helferplattformen lassen sich messen
-    onDeactivate: clearExtraHelpers,
+
+    onKeyDown: (e) => {
+        const key = e.key.toLowerCase();
+
+        if (!Object.hasOwn(boatKeys, key)) return false;
+
+        boatKeys[key] = true;
+        boat.moving = false;
+        e.preventDefault();
+        return true;
+    },
+
+    onKeyUp: (e) => {
+        const key = e.key.toLowerCase();
+
+        if (!Object.hasOwn(boatKeys, key)) return false;
+
+        boatKeys[key] = false;
+        return true;
+    },
+
+    onFrame: (dt, ctx) => {
+        updateBoat(dt);
+
+        const rect = harborElement.getBoundingClientRect();
+
+        // Position der Tür in Weltkoordinaten
+        const harborX = rect.left + scrollX + rect.width / 2;
+        const harborY = rect.top + scrollY + rect.height / 2;
+        const dx = coastPoint2.x - coastPoint1.x;
+        const dy = coastPoint2.y - coastPoint1.y;
+
+        const harborAngle = Math.atan2(dy, dx);
+        drawHarbor(
+            ctx,
+            harborX - scrollX,
+            harborY - scrollY,
+            harborAngle
+        );
+
+        drawBoat(ctx, boat.x - scrollX, boat.y - scrollY, boat.angle);
+    },
+
+    isBoatMoving: () => boat.moving ||
+        boatKeys.w || boatKeys.a || boatKeys.s || boatKeys.d,
+
+    getCameraTarget: () => ({
+        x: boat.x,
+        y: boat.y,
+        height: 0
+    }),
+
+    usePlayer: false,
+
+    onActivate: () => {
+        spawnBoat();
+    },
+
+    getDoorCollision: () => ({
+        x: boat.x,
+        y: boat.y,
+        radius: 75
+    }),
 });
+
+
+
 
 addEventListener("resize", () => {
     if (!game.isActive()) return;
-    layoutHelpers();
     game.refreshPlatforms();
 });
 
@@ -139,3 +169,192 @@ document.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") previousImage();
     if (event.key === "ArrowRight") nextImage();
 });
+
+
+function drawBoat(ctx, x, y, angle) {
+    ctx.save();
+
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Schiffsrumpf – symmetrisch
+    ctx.fillStyle = "#49301e";
+    ctx.beginPath();
+    ctx.moveTo(0, -38);
+    ctx.lineTo(13, -22);
+    ctx.lineTo(15, 20);
+    ctx.lineTo(8, 32);
+    ctx.lineTo(-8, 32);
+    ctx.lineTo(-15, 20);
+    ctx.lineTo(-13, -22);
+    ctx.closePath();
+    ctx.fill();
+
+    // Deck
+    ctx.fillStyle = "#bd8950";
+    ctx.beginPath();
+    ctx.moveTo(0, -30);
+    ctx.lineTo(9, -18);
+    ctx.lineTo(11, 18);
+    ctx.lineTo(6, 25);
+    ctx.lineTo(-6, 25);
+    ctx.lineTo(-11, 18);
+    ctx.lineTo(-9, -18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Mast – horizontal und mittig
+    ctx.fillStyle = "#49301e";
+    ctx.fillRect(-25, 4, 50, 4);
+
+    // Segel
+    ctx.fillStyle = "#eee2bd";
+    ctx.beginPath();
+    ctx.moveTo(-23, 4);
+    ctx.lineTo(23, 4);
+    ctx.lineTo(18, -7);
+    ctx.lineTo(-18, -7);
+    ctx.closePath();
+    ctx.fill();
+
+    // Mastfuß
+    ctx.fillStyle = "#332216";
+    ctx.beginPath();
+    ctx.arc(0, 6, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+
+
+
+
+let lastTime = 0;
+
+
+let mouseDown = false;
+const canvas = document.getElementById("gameCanvas");
+
+window.addEventListener("mousedown", (event) => {
+    if (event.button !== 0) return;
+
+    // Interaktionen mit HTML-Elementen nicht überschreiben
+    if (event.target.closest("button, a, input, textarea, select")) return;
+
+    mouseDown = true;
+    boat.moving = true;
+    updateBoatTarget(event);
+});
+
+window.addEventListener("mousemove", (event) => {
+    if (!boat.moving || !mouseDown) return;
+
+    updateBoatTarget(event);
+});
+
+window.addEventListener("mouseup", (event) => {
+    if (event.button !== 0) return;
+
+    mouseDown = false;
+});
+
+
+function updateBoatTarget(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    boat.targetX = event.clientX - rect.left + scrollX;
+    boat.targetY = event.clientY - rect.top + scrollY;
+}
+
+function updateBoat(dt) {
+    let dx = 0;
+    let dy = 0;
+
+    if (boatKeys.w) dy -= 1;
+    if (boatKeys.s) dy += 1;
+    if (boatKeys.a) dx -= 1;
+    if (boatKeys.d) dx += 1;
+
+    // WASD-Steuerung
+    if (dx !== 0 || dy !== 0) {
+        const length = Math.sqrt(dx * dx + dy * dy);
+
+        dx /= length;
+        dy /= length;
+
+        boat.angle = Math.atan2(dx, -dy);
+
+        const movement = boat.speed * (dt / 1000);
+
+        boat.x += dx * movement;
+        boat.y += dy * movement;
+
+        return;
+    }
+
+
+    if (!boat.moving) return;
+
+    dx = boat.targetX - boat.x;
+    dy = boat.targetY - boat.y;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance < 3) {
+        boat.x = boat.targetX;
+        boat.y = boat.targetY;
+        boat.moving = false;
+        return;
+    }
+
+    boat.angle = Math.atan2(dx, -dy);
+
+    const movement = boat.speed * (dt / 1000);
+
+    const step = Math.min(movement, distance);
+
+    boat.x += (dx / distance) * step;
+    boat.y += (dy / distance) * step;
+}
+
+
+
+function spawnBoat() {
+    const rect = harborElement.getBoundingClientRect();
+
+    boat.x = rect.left + scrollX + rect.width / 2;
+    boat.y = rect.top + scrollY + rect.height / 2;
+
+    boat.targetX = boat.x;
+    boat.targetY = boat.y;
+    boat.angle = 0;
+    boat.moving = false;
+}
+
+function drawHarbor(ctx, x, y, angle) {
+    ctx.save();
+
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Steg
+    ctx.fillStyle = "#79512f";
+    ctx.beginPath();
+    ctx.moveTo(-12.5, -50);
+    ctx.lineTo(12.5, -50);
+    ctx.lineTo(12.5, 50);
+    ctx.lineTo(-12.5, 50);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sichtbarer Halbkreis Richtung Wasser
+    ctx.beginPath();
+    ctx.arc(0, 0, 75, Math.PI, Math.PI * 2);
+
+    ctx.strokeStyle = "#aec1ff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+}

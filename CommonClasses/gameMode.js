@@ -1,4 +1,4 @@
-// Gemeinsamer Spielmodus für Projektseiten (liegt in CommonClasses/, neben player.js und platform.js).
+// Gemeinsamer Spielmodus für Projektseiten (liegt in CommonClasses/, neben player.js und platform.js).Player 
 // Schalter, Spielerstart, weiche vertikale Kamera und Türen. Der Modus wird mit der Hauptseite geteilt
 // (sessionStorage "gameMode"): Wer dort das Spiel eingeschaltet hat, spielt auch hier.
 
@@ -74,9 +74,12 @@ export function initGameMode(o) {
         o.onBeforeActivate?.();
         platforms.length = 0;
         document.querySelectorAll(o.platforms).forEach((el) => platforms.push(new Platform(el)));
-        const s = spawnPoint();
-        player = new Player(s.x, s.y, keys, platforms);
-        centerCamera();
+        if (o.usePlayer !== false) {
+            const s = spawnPoint();
+            player = new Player(s.x, s.y, keys, platforms);
+            centerCamera();
+        }
+
         o.onActivate?.(player);
     }
 
@@ -97,6 +100,8 @@ export function initGameMode(o) {
 
     function refreshPlatforms() {                // z. B. nach einer Größenänderung
         if (!active) return;
+        if (!o.usePlayer) return;
+
         platforms.length = 0;
         document.querySelectorAll(o.platforms).forEach((el) => platforms.push(new Platform(el)));
         player.platforms = platforms;
@@ -119,6 +124,7 @@ export function initGameMode(o) {
 
     document.addEventListener("keydown", (e) => {
         if (!active || o.isBlocked?.()) return;
+        if (o.onKeyDown?.(e)) return;
         const key = e.key.toLowerCase();
         keys[key] = true;
         // if (MOVE_KEYS.includes(key) && !e.repeat) manualUntil = 0;   // Kamera darf wieder übernehmen
@@ -135,6 +141,7 @@ export function initGameMode(o) {
     });
 
     document.addEventListener("keyup", (e) => {
+        if (o.onKeyUp?.(e)) return;
         keys[e.key.toLowerCase()] = false;
         if (e.code === "Space") keys.spacePressed = false;
         if (e.code === "KeyS") keys.sPressed = false;
@@ -147,16 +154,30 @@ export function initGameMode(o) {
 
     // Die Kamera verfolgt den Spieler nur, solange er sich bewegt (Taste gedrückt oder in der Luft)
     function playerIsMoving() {
-        return keys.a || keys.d || keys.s || keys[" "] || keys.arrowleft || keys.arrowright || !player.onGround;
+        // Eigene Bewegungsabfrage für das Boot
+        if (o.isBoatMoving) {
+            return o.isBoatMoving();
+        }
+
+        // Normale Bewegungsabfrage für den Spieler
+        if (!player) return false;
+
+        return keys.a || keys.d || keys.s || keys[" "] ||
+            keys.arrowleft || keys.arrowright || !player.onGround;
     }
 
     // Abstand des Spielers zum Rand des Komfortbereichs (m = Anteil der Fensterhöhe), 0 = im Bereich
     function edgeDistance(m) {
+        const target = o.getCameraTarget?.() ?? player;
+
         const margin = innerHeight * m;
-        const top = player.y - scrollY;
-        const bottom = top + player.height;
+        const top = target.y - scrollY;
+        const height = target.height ?? 0;
+        const bottom = top + height;
+
         if (top < margin) return top - margin;
         if (bottom > innerHeight - margin) return bottom - (innerHeight - margin);
+
         return 0;
     }
 
@@ -187,9 +208,10 @@ export function initGameMode(o) {
         // Spieler zunächst in die Bildschirmmitte bewegen
         if (cameraState === "centering") {
 
-            const playerCenter = player.y + player.height / 2;
+            const target = o.getCameraTarget?.() ?? player;
+            const targetCenter = target.y + (target.height ?? 0) / 2;
             const screenCenter = scrollY + innerHeight / 2;
-            const delta = playerCenter - screenCenter;
+            const delta = targetCenter - screenCenter;
 
             if (Math.abs(delta) < 1) {
                 cameraState = "following";
@@ -228,17 +250,46 @@ export function initGameMode(o) {
 
     function updateDoors() {
         currentDoor = null;
-        for (const d of doors) {
-            const r = d.getBoundingClientRect();
-            const x = r.left + scrollX;
-            const y = r.top + scrollY;
-            if (player.x + player.width > x && player.x < x + r.width &&
-                player.y + player.height > y && player.y < y + r.height) currentDoor = d;
+
+        // Kollisionsbereich bestimmen
+        const hitbox = o.getDoorCollision?.() ?? (player ? {
+            x: player.x,
+            y: player.y,
+            width: player.width,
+            height: player.height
+        } : null);
+
+        if (hitbox) {
+            for (const d of doors) {
+                const r = d.getBoundingClientRect();
+
+                const x = r.left + scrollX;
+                const y = r.top + scrollY;
+
+                // Nächster Punkt des Rechtecks zum Bootskreis
+                const closestX = Math.max(x, Math.min(hitbox.x, x + r.width));
+                const closestY = Math.max(y, Math.min(hitbox.y, y + r.height));
+
+                const dx = hitbox.x - closestX;
+                const dy = hitbox.y - closestY;
+
+                if (dx * dx + dy * dy <= hitbox.radius * hitbox.radius) {
+                    currentDoor = d;
+                }
+            }
         }
+
+        // Türen aktualisieren
         for (const d of doors) {
             const img = d.querySelector("img");
-            const src = d === currentDoor || d.matches(":hover") ? doorOpen : doorClosed;
-            if (img && img.getAttribute("src") !== src) img.src = src;
+            const src = d === currentDoor || d.matches(":hover")
+                ? doorOpen
+                : doorClosed;
+
+            if (img && img.getAttribute("src") !== src) {
+                img.src = src;
+            }
+
             d.classList.toggle("near", d === currentDoor);
         }
     }
@@ -248,24 +299,44 @@ export function initGameMode(o) {
         last = ts;
         ctx.clearRect(0, 0, innerWidth, innerHeight);
 
-        if (active && player) {
-            for (const p of platforms) {
-                p.getMovement(dt);
-                p.element.classList.toggle("player-hover", p === player.activePlatform);
+        if (active) {
+            if (player) {
+                for (const p of platforms) {
+                    p.getMovement(dt);
+                    p.element.classList.toggle(
+                        "player-hover",
+                        p === player.activePlatform
+                    );
+                }
+
+                player.update(dt);
+                player.draw(ctx);
+                updateCamera();
+            } else {
+                if (o.getCameraTarget) {
+                    updateCamera();
+                }
             }
-            player.update(dt);
-            player.draw(ctx);
-            updateCamera();
-            updateDoors();
+
             o.onFrame?.(dt, ctx);
 
+            // Türen auch ohne normalen Spieler prüfen
+            updateDoors();
         }
+
         requestAnimationFrame(frame);
     }
+
     requestAnimationFrame(frame);
 
     syncUi();
     if (sessionStorage.getItem("gameMode") === "on") activate();
 
-    return { getPlayer: () => player, isActive: () => active, activate, deactivate, refreshPlatforms };
+    return {
+        getPlayer: () => player,
+        isActive: () => active,
+        activate,
+        deactivate,
+        refreshPlatforms
+    };
 }

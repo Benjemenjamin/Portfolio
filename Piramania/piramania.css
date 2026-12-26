@@ -119,16 +119,7 @@ body {
 /* =========================
    Textplattformen
 ========================= */
-.helper-platform {
-    position: absolute;
-    width: 180px;
-    height: 18px;
-    background-color: var(--plattform);
-    border: 2px solid var(--border);
-    border-radius: 5px;
-    box-shadow: 0 5px 0 #101318;
-    z-index: 3;
-}
+
 
 .info-area {
     display: flex;
@@ -188,7 +179,16 @@ body {
 }
 
 
+.info-platform:nth-child(1)>.project-entry {
+    position: absolute;
 
+    /* Mittelpunkt der Bucht */
+    left: calc(87.5% + 26px);
+    top: calc(48.5% - 5.2px);
+
+    transform: translate(-50%, -50%);
+    z-index: 5;
+}
 
 .info-platform:nth-child(1)::before {
     width: calc(100% + 80px);
@@ -319,6 +319,7 @@ body {
     box-shadow: 0 8px 0 #101318;
     z-index: 3;
 }
+
 /* .screenshot-gallery {
     width: 100%;
     padding: 250px;
@@ -339,7 +340,7 @@ body {
     border: 1px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
-    background: var(--plattform);
+    background: #59607e;
 }
 
 /* .screenshot-category summary {
@@ -368,12 +369,12 @@ body {
 
 .screenshot-summary {
     padding: 18px 20px;
-    background: #545a20;
+    background: #59607e;
     cursor: pointer;
     font-size: 1.1rem;
     font-weight: bold;
     color: var(--accent);
-    border-left: 4px solid #8fc8ff;
+    border-left: 4px solid var(--accent);
 }
 
 .screenshot-summary::after {
@@ -445,7 +446,7 @@ body {
 
 .screenshot-grid img:hover {
     transform: scale(1.03);
-    border-color: #f5ff65;
+    border-color: var(--accent);
 }
 
 .lightbox {
@@ -471,7 +472,7 @@ body {
     max-height: 85vh;
     object-fit: contain;
 
-    border: 2px solid #f5ff65;
+    border: 2px solid var(--accent);
     ;
     border-radius: 8px;
 }
@@ -506,7 +507,7 @@ body {
 }
 
 .lightbox button:hover {
-    color: #f5ff65;
+    color: var(--accent);
 }
 
 
@@ -539,55 +540,7 @@ body {
    Platz für die Leitern
 ========================= */
 
-/* Die seitlichen 100px im project-level
-   sind zunächst für die Leitern vorgesehen.
-   Die Leitern selbst werden später ergänzt. */
 
-#hiddenCodePosition {
-    position: absolute;
-    top: 125%;
-    left: 50%;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-}
-
-#hiddenTextPosition {
-    position: absolute;
-    top: 105%;
-    left: 20%;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-}
-
-
-#hiddenArrowPosition {
-    position: absolute;
-    top: -5%;
-    left: 50%;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-}
-
-.hiddenTextPosition2 {
-    position: absolute;
-    top: -10%;
-    left: 20%;
-    width: 500px;
-    height: 100px;
-    pointer-events: none;
-}
-
-#lightposition {
-    position: absolute;
-    top: -212%;
-    left: 63%;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-}
 
 
 .info-platform h3 {
