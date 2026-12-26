@@ -251,7 +251,6 @@ export function initGameMode(o) {
     function updateDoors() {
         currentDoor = null;
 
-        // Kollisionsbereich bestimmen
         const hitbox = o.getDoorCollision?.() ?? (player ? {
             x: player.x,
             y: player.y,
@@ -263,32 +262,53 @@ export function initGameMode(o) {
             for (const d of doors) {
                 const r = d.getBoundingClientRect();
 
-                const x = r.left + scrollX;
-                const y = r.top + scrollY;
+                const doorX = r.left + scrollX;
+                const doorY = r.top + scrollY;
 
-                // Nächster Punkt des Rechtecks zum Bootskreis
-                const closestX = Math.max(x, Math.min(hitbox.x, x + r.width));
-                const closestY = Math.max(y, Math.min(hitbox.y, y + r.height));
+                let collision = false;
 
-                const dx = hitbox.x - closestX;
-                const dy = hitbox.y - closestY;
+                // Kreisförmige Hitbox (z. B. Boot)
+                if (hitbox.radius !== undefined) {
+                    const closestX = Math.max(
+                        doorX,
+                        Math.min(hitbox.x, doorX + r.width)
+                    );
 
-                if (dx * dx + dy * dy <= hitbox.radius * hitbox.radius) {
+                    const closestY = Math.max(
+                        doorY,
+                        Math.min(hitbox.y, doorY + r.height)
+                    );
+
+                    const dx = hitbox.x - closestX;
+                    const dy = hitbox.y - closestY;
+
+                    collision = dx * dx + dy * dy <= hitbox.radius ** 2;
+                }
+
+                // Rechteckige Hitbox (normaler Player)
+                else {
+                    collision =
+                        hitbox.x + hitbox.width > doorX &&
+                        hitbox.x < doorX + r.width &&
+                        hitbox.y + hitbox.height > doorY &&
+                        hitbox.y < doorY + r.height;
+                }
+
+                if (collision) {
                     currentDoor = d;
+                    break;
                 }
             }
         }
 
-        // Türen aktualisieren
         for (const d of doors) {
             const img = d.querySelector("img");
+
             const src = d === currentDoor || d.matches(":hover")
                 ? doorOpen
                 : doorClosed;
 
-            if (img && img.getAttribute("src") !== src) {
-                img.src = src;
-            }
+            if (img && img.getAttribute("src") !== src) img.src = src;
 
             d.classList.toggle("near", d === currentDoor);
         }
