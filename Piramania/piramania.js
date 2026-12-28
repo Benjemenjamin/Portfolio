@@ -10,6 +10,55 @@ const lightbox = document.getElementById("lightbox");
 
 const islandElement = document.querySelector(".info-platform:nth-child(1)");
 
+
+const islands = [
+    {
+        element: document.querySelector(".info-platform:nth-child(1)"),
+        widthScale: 1,
+        heightScale: 1,
+        widthOffset: 80,
+        heightOffset: 80,
+        centerX: 0.55,
+        centerY: 0.55,
+        shape: [
+            [48, 12], [58, 6], [68, 5], [80, 13],
+            [84, 22], [81, 37], [84, 50], [92, 62],
+            [89, 73], [77, 81], [69, 93], [51, 98],
+            [24, 91], [18, 81], [7, 73], [3, 44],
+            [8, 18], [18, 8], [28, 7], [38, 13]
+        ]
+    },
+    {
+        element: document.querySelector(".info-platform:nth-child(2)"),
+        widthScale: 1,
+        heightScale: 1,
+        widthOffset: 80,
+        heightOffset: 80,
+        centerX: 0.52,
+        centerY: 0.5,
+        shape: [
+            [66, 0], [88, 7], [93, 23], [86, 35],
+            [87, 45], [97, 52], [99, 67], [92, 85],
+            [72, 91], [50, 98], [23, 92], [17, 81],
+            [5, 73], [2, 43], [10, 27], [23, 17], [35, 3]
+        ]
+    },
+    {
+        element: document.querySelector(".info-platform:nth-child(3)"),
+        widthScale: 0.8,
+        heightScale: 0.8,
+        widthOffset: 80,
+        heightOffset: 80,
+        centerX: 0.5,
+        centerY: 0.4,
+        shape: [
+            [39, 31], [53, 44], [69, 47], [71, 58],
+            [65, 76], [51, 85], [10, 82], [0, 68],
+            [4, 41], [22, 32]
+        ]
+    }
+];
+
 const islandShape = [
     [48, 12],
     [58, 6],
@@ -113,7 +162,7 @@ const game = initGameMode({
     onFrame: (dt, ctx) => {
         updateBoat(dt);
 
-        drawIslandPoints(ctx);
+        // drawIslandPoints(ctx);
 
         const rect = harborElement.getBoundingClientRect();
 
@@ -132,9 +181,9 @@ const game = initGameMode({
         );
 
         drawBoat(ctx, boat.x - scrollX, boat.y - scrollY, boat.angle + Math.PI / 2);
-        const colliding = checkIslandCollision();
+        // const colliding = checkIslandCollision();
 
-        drawBoatHitbox(ctx, colliding);
+        // drawBoatHitbox(ctx, colliding);
     },
 
     isBoatMoving: () => boat.moving ||
@@ -556,19 +605,23 @@ function drawHarbor(ctx, x, y, angle) {
 //     boat.y += (dy / distance) * step;
 // }
 
-function getIslandPolygon() {
-    const rect = islandElement.getBoundingClientRect();
+function getIslandPolygon(island) {
 
-    const width = rect.width + 80;
-    const height = rect.height + 80;
+    const rect = island.element.getBoundingClientRect();
 
-    const centerX = rect.left + rect.width * 0.55;
-    const centerY = rect.top + rect.height * 0.55;
+    const width =
+        (rect.width * island.widthScale) + island.widthOffset;
+
+    const height =
+        (rect.height * island.heightScale) + island.heightOffset;
+
+    const centerX = rect.left + rect.width * island.centerX;
+    const centerY = rect.top + rect.height * island.centerY;
 
     const left = centerX - width / 2 + scrollX;
     const top = centerY - height / 2 + scrollY;
 
-    return islandShape.map(([x, y]) => ({
+    return island.shape.map(([x, y]) => ({
         x: left + width * x / 100,
         y: top + height * y / 100
     }));
@@ -587,29 +640,32 @@ function getBoatPolygon() {
 }
 
 function drawIslandPoints(ctx) {
-    const points = getIslandPolygon();
+    for (const island of islands) {
 
-    ctx.save();
 
-    points.forEach((point, index) => {
-        const x = point.x - scrollX;
-        const y = point.y - scrollY;
+        const points = getIslandPolygon(island);
 
-        // Eckpunkt
-        ctx.beginPath();
-        ctx.arc(x, y, 5, 0, Math.PI * 2);
-        ctx.fillStyle = "red";
-        ctx.fill();
+        ctx.save();
 
-        // Nummer des Punktes
-        ctx.fillStyle = "white";
-        ctx.font = "12px Arial";
-        ctx.fillText(index, x + 8, y - 8);
-    });
+        points.forEach((point, index) => {
+            const x = point.x - scrollX;
+            const y = point.y - scrollY;
 
-    ctx.restore();
+            // Eckpunkt
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = "red";
+            ctx.fill();
+
+            // Nummer des Punktes
+            ctx.fillStyle = "white";
+            ctx.font = "12px Arial";
+            ctx.fillText(index, x + 8, y - 8);
+        });
+
+        ctx.restore();
+    }
 }
-
 function drawBoatHitbox(ctx, colliding = false) {
     const points = getBoatPolygon();
 
@@ -672,27 +728,30 @@ function lineSegmentsIntersect(a, b, c, d) {
 }
 
 function checkIslandCollision() {
-    const island = getIslandPolygon();
     const ship = getBoatPolygon();
 
-    // Prüfen, ob ein Bootspunkt innerhalb der Insel liegt
-    for (const point of ship) {
-        if (pointInPolygon(point, island)) {
-            return true;
-        }
-    }
+    for (const island of islands) {
+        const islandPolygon = getIslandPolygon(island);
 
-    // Prüfen, ob sich die Kanten überschneiden
-    for (let i = 0; i < ship.length; i++) {
-        const a = ship[i];
-        const b = ship[(i + 1) % ship.length];
-
-        for (let j = 0; j < island.length; j++) {
-            const c = island[j];
-            const d = island[(j + 1) % island.length];
-
-            if (lineSegmentsIntersect(a, b, c, d)) {
+        // Schiffspunkte innerhalb der Insel?
+        for (const point of ship) {
+            if (pointInPolygon(point, islandPolygon)) {
                 return true;
+            }
+        }
+
+        // Überschneiden sich Schiffskanten und Inselkanten?
+        for (let i = 0; i < ship.length; i++) {
+            const a = ship[i];
+            const b = ship[(i + 1) % ship.length];
+
+            for (let j = 0; j < islandPolygon.length; j++) {
+                const c = islandPolygon[j];
+                const d = islandPolygon[(j + 1) % islandPolygon.length];
+
+                if (lineSegmentsIntersect(a, b, c, d)) {
+                    return true;
+                }
             }
         }
     }
@@ -742,27 +801,32 @@ function getClosestIslandEdge(point, polygon) {
     return closestPoint;
 }
 function slideAlongIsland() {
-    const island = getIslandPolygon();
     const ship = getBoatPolygon();
 
     let collisionPoint = null;
     let minDistance = Infinity;
 
-    for (const point of ship) {
-        const closest = getClosestIslandEdge(point, island);
+    // Nächstgelegene Küstenkante aller Inseln suchen
+    for (const island of islands) {
+        const islandPolygon = getIslandPolygon(island);
 
-        const distance = Math.hypot(
-            point.x - closest.x,
-            point.y - closest.y
-        );
+        for (const point of ship) {
+            const closest = getClosestIslandEdge(point, islandPolygon);
 
-        if (distance < minDistance) {
-            minDistance = distance;
-            collisionPoint = {
-                ...closest,
-                shipX: point.x,
-                shipY: point.y
-            };
+            const distance = Math.hypot(
+                point.x - closest.x,
+                point.y - closest.y
+            );
+
+            if (distance < minDistance) {
+                minDistance = distance;
+
+                collisionPoint = {
+                    ...closest,
+                    shipX: point.x,
+                    shipY: point.y
+                };
+            }
         }
     }
 
@@ -787,14 +851,14 @@ function slideAlongIsland() {
     normalX /= normalLength;
     normalY /= normalLength;
 
-    // Aufprallgeschwindigkeit mit ursprünglicher Velocity berechnen
+    // Ursprüngliche Aufprallgeschwindigkeit
     const normalSpeed =
         boat.velocityX * normalX +
         boat.velocityY * normalY;
 
     const impactSpeed = Math.max(0, -normalSpeed);
 
-    // Geschwindigkeit entlang der Küste berechnen
+    // Geschwindigkeit entlang der Küste
     const tangentSpeed =
         boat.velocityX * tangentX +
         boat.velocityY * tangentY;
@@ -802,7 +866,7 @@ function slideAlongIsland() {
     boat.velocityX = tangentX * tangentSpeed;
     boat.velocityY = tangentY * tangentSpeed;
 
-    // Rückstoß hinzufügen
+    // Rückstoß
     const pushStrength = impactSpeed * 0.5;
 
     boat.velocityX += normalX * pushStrength;
